@@ -232,6 +232,7 @@ input[type=range]{accent-color:var(--accent);width:160px;max-width:100%}
 .check{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:12px;font-weight:700;z-index:20;transition:transform .3s;max-width:calc(100% - 32px)}
+.toast:not(.show){visibility:hidden;transition:transform .25s,visibility 0s .25s}
 .toast.show{transform:translate(-50%,0)}
 .celebrate[hidden],.learn[hidden],.practice[hidden],.tab[hidden]{display:none!important}
 footer{margin-top:40px;color:var(--muted);font-size:13px;text-align:center}
@@ -350,7 +351,8 @@ body[data-mode="basit"] .adv{display:none}
   .tab.seen::after{display:none}
   .tab-opt{margin-left:0}
   .learn{padding:16px;border-radius:16px}
-  .lnav{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--card);padding-top:8px}
+  .lnav{position:static;padding-top:12px}
+  .tvis{order:-1}
   .lnav .btn{flex:1;justify-content:center}
   .segtabs{display:flex}
   .segtabs button{flex:1}
@@ -478,6 +480,32 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
   .mnem{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.today-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-block:14px}
+#bugun h2{margin-block:20px 0}
+#bugun h3,.task-ui p{margin:0}
+#notalar .pl,#araliklar .pl,#akorlar .pl,#ritim .wrow .btn{min-height:44px}
+#bugun .btn,#bugun .chip,.task-ui .btn,#sinav .btn,#ex-levels .chip,.tab[href="#bugun"]{min-height:44px}
+#bugun a.btn{display:inline-flex;align-items:center;text-decoration:none}
+#bugun progress{width:100%;height:10px;-webkit-appearance:none;appearance:none;border:0;border-radius:99px;background:var(--line);overflow:hidden}
+#bugun progress::-webkit-progress-bar{background:var(--line);border-radius:99px}
+#bugun progress::-webkit-progress-value{background:var(--accent);border-radius:99px}
+#bugun progress::-moz-progress-bar{background:var(--accent);border-radius:99px}
+#bugun a.btn{text-decoration:none}
+#bugun a.btn:not(.primary):not(.accent){color:var(--ink)}
+#today-session{margin-block:14px;scroll-margin-block:110px 80px}
+#today-code{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--paper);color:var(--ink);resize:vertical}
+#bugun [hidden]{display:none}
+#onboarding .cel-box{max-width:490px;max-height:calc(100dvh - 32px);overflow:auto;text-align:left}
+#onboarding .cel-box p{margin:0}
+#onb-skip{min-height:44px}
+.task-ui .task-listen,.task-ui .task-mic{min-height:50px}
+.task-ui .task-pad{min-height:76px;touch-action:manipulation;user-select:none}
+.task-ui .piano-box{overflow-x:auto}
+.task-ui .piano{min-width:590px}
+@media (max-width:760px){
+  .tab.tab-opt{display:none}
+  .today-grid{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -507,9 +535,10 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
       <button type="button" class="lvl" data-lvl="1" style="--lc:var(--c3)"><span class="lv-n">1</span><span><b>Başlangıç</b><small>Hiç bilmeyenler</small></span></button>
       <button type="button" class="lvl" data-lvl="2" style="--lc:var(--c4)"><span class="lv-n">2</span><span><b>Amatör</b><small>Çalan, söyleyen</small></span></button>
       <button type="button" class="lvl" data-lvl="3" style="--lc:var(--c1)"><span class="lv-n">3</span><span><b>İleri</b><small>Beste, düzenleme</small></span></button>
-      <button type="button" class="lvl" data-lvl="4" style="--lc:var(--c0)"><span class="lv-n">4</span><span><b>Profesyonel</b><small>Konservatuvar düzeyi</small></span></button>
+      <button type="button" class="lvl" data-lvl="4" style="--lc:var(--c0)"><span class="lv-n">4</span><span><b>Profesyonel</b><small>İleri teori</small></span></button>
     </div>
     <div class="tabs-in">
+      <a class="tab" data-lvl="0" href="#bugun" style="--tc:var(--accent)"><span class="dot">♪</span>Bugün</a>
       <a class="tab" data-lvl="1" href="#notalar" style="--tc:var(--c0)"><span class="dot">1</span>Notalar</a>
       <a class="tab" data-lvl="1" href="#porte" style="--tc:var(--c1)"><span class="dot">2</span>Nota okuma</a>
       <a class="tab" data-lvl="1" href="#ritim" style="--tc:var(--c2)"><span class="dot">3</span>Ritim</a>
@@ -528,6 +557,69 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
     </div>
   </nav>
 
+  <section class="lesson" id="bugun" aria-labelledby="today-title">
+    <h2 id="today-title">Bugün</h2>
+    <div class="today-grid">
+      <div class="panel stack">
+        <h3>Günlük çalışma</h3>
+        <div class="row spread">
+          <div class="row" role="group" aria-label="Günlük görev hedefi">
+            <span class="label">Görev hedefi</span>
+            <button type="button" class="chip" data-goal="5">5</button>
+            <button type="button" class="chip" data-goal="10">10</button>
+            <button type="button" class="chip" data-goal="20">20</button>
+          </div>
+          <span class="label" id="today-streak"></span>
+        </div>
+        <label for="today-progress" id="today-done"></label>
+        <progress id="today-progress" value="0" max="10"></progress>
+        <div class="row">
+          <button type="button" class="btn accent" id="today-start">Günlük çalışmayı başlat</button>
+          <button type="button" class="btn" id="today-review">Tekrarları çalış</button>
+          <span class="sub" id="today-queue"></span>
+        </div>
+      </div>
+      <div class="panel stack">
+        <h3>Kaldığın yerden devam et</h3>
+        <p class="sub" id="today-last"></p>
+        <div class="row"><a class="btn primary" id="today-resume" href="#notalar">Başla</a></div>
+      </div>
+    </div>
+    <div class="panel stack" id="today-session" hidden>
+      <div class="row spread">
+        <h3 id="today-session-title" tabindex="-1"></h3>
+        <button type="button" class="btn" id="today-exit">Çalışmayı kapat</button>
+      </div>
+      <div id="today-task"></div>
+    </div>
+    <div class="panel stack">
+      <h3>Kulak ve ritim çalışması</h3>
+      <div class="row" id="today-practice"></div>
+    </div>
+    <div class="today-grid">
+      <div class="panel stack">
+        <h3>İlerleme yedeği</h3>
+        <label for="today-code" class="label">Yedek kodu</label>
+        <textarea id="today-code" rows="3" maxlength="3000000" spellcheck="false" autocapitalize="off"></textarea>
+        <div class="row">
+          <button type="button" class="btn" id="today-backup">Yedek kodu oluştur</button>
+          <button type="button" class="btn" id="today-copy">Kopyala</button>
+          <button type="button" class="btn" id="today-restore">Yedeği geri yükle</button>
+        </div>
+        <div class="feedback" id="today-backup-msg" aria-live="polite"></div>
+      </div>
+      <div class="panel stack">
+        <div class="stack" id="today-ios" hidden>
+          <h3>iPhone ve iPad’e ekle</h3>
+          <p>Safari'de Paylaş → Ana Ekrana Ekle</p>
+          <p class="sub">Sessiz anahtarı açıkken ses duyulmaz.</p>
+        </div>
+        <h3>Türk müziği eki</h3>
+        <div class="row"><a class="btn" href="#turk">Türk müziğini keşfet</a></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 1 NOTALAR -->
   <section class="lesson" id="notalar">
     <div class="intro">
@@ -539,7 +631,7 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
       <div class="detail">
         <p>Siyah tuşlarla birlikte bir <b>oktavda 12 ses</b> vardır. Yan yana iki tuş arası <b>yarım ses</b>tir.</p>
         <p>Siyah tuşlar <b>diyez (♯)</b> ya da <b>bemol (♭)</b> ile adlandırılır: Do♯ ile Re♭ aynı tuştur.</p>
-        <p>Bir notanın bir oktav üstü, frekansın tam iki katıdır: La4 = 440 Hz, La5 = 880 Hz. Uluslararası sistemde notalar harfle yazılır: C D E F G A B.</p>
+        <p>Bir notanın bir oktav üstü, frekansın tam iki katıdır: La4 = 440 Hz, La5 = 880 Hz. İngilizce harf sisteminde notalar C D E F G A B diye yazılır (Almancada Si = H, B ise Si♭ demektir).</p>
       </div>
       <p class="mode-hint">Daha fazlasını merak ediyorsan üstten <b>Detaylı</b> anlatımı aç.</p>
     </div>
@@ -1382,6 +1474,15 @@ select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l
 <div class="toast" id="toast" role="status"></div>
 <div class="celebrate" id="cel" hidden><canvas id="cel-cv"></canvas><div class="cel-box" role="dialog" aria-modal="true" aria-labelledby="cel-t"><span class="big-n" id="cel-n">2</span><span class="label" id="cel-sub">Yeni seviye açıldı</span><h3 id="cel-t">Amatör</h3><p id="cel-p"></p><div class="row" style="justify-content:center"><button class="btn accent" type="button" id="cel-go">Devam et</button><button class="btn" type="button" id="cel-x">Kapat</button></div></div></div>
 
+<div class="celebrate" id="onboarding" hidden>
+  <div class="cel-box" role="dialog" aria-modal="true" aria-labelledby="onb-title" aria-describedby="onb-help">
+    <h3 id="onb-title">Hoş geldin</h3>
+    <p id="onb-help">“Dinle”ye dokunarak sesi aç. iPhone ve iPad’de sessiz anahtarı açıkken ses duyulmaz.</p>
+    <div id="onb-task"></div>
+    <div class="row"><button class="btn" type="button" id="onb-skip">Atla</button></div>
+  </div>
+</div>
+
 <script>
 (()=>{
 'use strict';
@@ -1399,7 +1500,8 @@ const EN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const ENF=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const WHITE=[0,2,4,5,7,9,11];
 const isBlack=pc=>!WHITE.includes(pc);
-let naming='both';
+const savedNaming=store.get('nota-naming','both');
+let naming=['both','tr','en'].includes(savedNaming)?savedNaming:'both';
 const short=(pc,fl)=>naming==='en'?(fl?ENF:EN)[pc]:(fl?TRF:TR)[pc];
 const nm=(pc,fl)=>naming==='both'?(fl?TRF:TR)[pc]+' · '+(fl?ENF:EN)[pc]:short(pc,fl);
 const oct=m=>Math.floor(m/12)-1;
@@ -1410,6 +1512,8 @@ const nmL=(L,a)=>(naming==='en'?L:LTR[L])+ACCS[a];
 function rootSpell(pc,fl){const n=(fl?ENF:EN)[pc];return {L:n[0],a:n.length>1?(n[1]==='♯'?1:-1):0}}
 function spellUp(root,semis,num){const L0='CDEFGAB'.indexOf(root.L),tL=(L0+num-1)%7,rp=(WHITE[L0]+root.a+12)%12,tp=(rp+semis)%12;let a=((tp-WHITE[tL])%12+12)%12;if(a>6)a-=12;return {L:'CDEFGAB'[tL],a}}
 const spName=x=>nmL(x.L,x.a);
+const spBoth=x=>nmL(x.L,x.a)+' ('+x.L+ACCS[x.a]+')';
+const chBoth=(pc,t,fl)=>short(pc,fl)+CH[t].suf+' ('+(fl?ENF:EN)[pc]+CH[t].suf+')';
 const spellScale=(root,steps)=>{let c=0;const o=[root];steps.slice(0,-1).forEach((st,i)=>{c+=st;o.push(spellUp(root,c,i+2))});return o};
 const INUM={0:1,1:2,2:2,3:3,4:3,5:4,6:4,7:5,8:6,9:6,10:7,11:7,12:8};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -1418,9 +1522,10 @@ const colorOf=pc=>`var(--c${WHITE.indexOf(isBlack(pc)?pc-1:pc)})`;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- Ses motoru ---------- */
-let ctx,master,noiseBuf,bus=null;
+let ctx,master,noiseBuf,bus=null,mic=null;
 function outBus(){ac();if(!bus){bus=ctx.createGain();bus.connect(master)}return bus}
 function ac(){
+  stopMic();
   if(!ctx){
     ctx=new (window.AudioContext||window.webkitAudioContext)();
     const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
@@ -1435,7 +1540,31 @@ function tone(m,when=0,dur=.7,vol=.32){toneHz(mtof(m),when,dur,vol)}
 function sine(f,when=0,dur=1,vol=.2){const c=ac(),t=c.currentTime+.01+when,o=c.createOscillator(),g=c.createGain();o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.03);g.gain.setValueAtTime(vol,t+Math.max(.05,dur-.15));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.1);
   o.connect(g);g.connect(outBus());o.start(t);o.stop(t+dur+.15)}
+let TIMBRE='piano';
 function toneHz(f,when=0,dur=.7,vol=.32){
+  if(TIMBRE==='soft')return softTone(f,when,dur,vol);
+  const c=ac(),t=c.currentTime+.01+when,lp=c.createBiquadFilter();
+  lp.type='lowpass';
+  lp.frequency.value=Math.min(8500,Math.max(1000,f*7));
+  lp.Q.value=.2;
+  lp.connect(outBus());
+  const weights=TIMBRE==='pure'?[1]:[1,.38,.2,.11,.055];
+  const pitchDecay=Math.min(1.6,Math.max(.55,Math.pow(440/f,.3)));
+  const end=t+Math.max(.03,dur)+.16;
+  weights.forEach((weight,i)=>{
+    const partial=i+1,o=c.createOscillator(),g=c.createGain();
+    o.frequency.value=f*partial*Math.sqrt((1+.00045*partial*partial)/1.00045);
+    const peak=vol*weight*.73;
+    const decay=t+Math.min(dur*.7,.3*pitchDecay/Math.sqrt(partial));
+    g.gain.setValueAtTime(.00001,t);
+    g.gain.exponentialRampToValueAtTime(peak,t+.005);
+    g.gain.exponentialRampToValueAtTime(peak*(.24/partial+.12),Math.max(t+.008,decay));
+    g.gain.exponentialRampToValueAtTime(.00001,end);
+    o.connect(g);g.connect(lp);o.start(t);o.stop(end+.01);
+    if(i===weights.length-1)o.onended=()=>lp.disconnect();
+  });
+}
+function softTone(f,when,dur,vol){
   const c=ac(),t=c.currentTime+.01+when;
   const o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),g2=c.createGain(),lp=c.createBiquadFilter();
   o1.type='triangle';o1.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.22;
@@ -1471,7 +1600,7 @@ function loopStart(getCycle,onStop){stopAll();const c=ac();looper.on=true;looper
     events.forEach(ev=>{const t=s0+ev.t*len;ev.play&&ev.play(t);if(ev.ui)setTimeout(()=>{if(looper.on)ev.ui()},Math.max(0,(t-ac().currentTime)*1000))});start+=len}};
   tick();looper.timer=setInterval(tick,40)}
 function loopStop(){if(!looper.on)return;looper.on=false;clearInterval(looper.timer);const f=looper.onStop;looper.onStop=null;f&&f()}
-function stopAll(){timers.forEach(clearTimeout);timers=[];if(bus&&ctx){const b=bus;bus=null;try{b.gain.setTargetAtTime(0,ctx.currentTime,.012);setTimeout(()=>{try{b.disconnect()}catch(e){}},250)}catch(e){}}seqStop();progStop();loopStop();$$('.key.now').forEach(k=>k.classList.remove('now'))}
+function stopAll(){stopMic();timers.forEach(clearTimeout);timers=[];if(bus&&ctx){const b=bus;bus=null;try{b.gain.setTargetAtTime(0,ctx.currentTime,.012);setTimeout(()=>{try{b.disconnect()}catch(e){}},250)}catch(e){}}seqStop();progStop();loopStop();$$('.key.now').forEach(k=>k.classList.remove('now'))}
 
 /* ---------- Puan ---------- */
 const RANKS=[[0,'Çırak'],[40,'Kalfa'],[120,'Usta'],[300,'Maestro'],[700,'Virtüöz']];
@@ -1547,7 +1676,7 @@ const SP=14,TOP=46,BOT=TOP+4*SP;
 const dToMidi=d=>(Math.floor(d/7)+1)*12+WHITE[d%7];
 const LV={1:[30,38],2:[28,41],3:[24,44]};
 let sLv=1,sNote=null,sOk=0,sStreak=0,sBest=+store.get('nota-staff-best',0)||0,sLock=false;
-function drawStaff(d){
+function staffLines(d){
   const y=v=>BOT-(v-30)*SP/2,x=214,yy=y(d);let s='';
   for(let i=0;i<5;i++)s+=`<line class="ln" x1="8" x2="312" y1="${TOP+i*SP}" y2="${TOP+i*SP}"/>`;
   s+=`<text class="clef" x="14" y="${BOT+SP*.95}" font-size="${SP*5.6}">\u{1D11E}</text>`;
@@ -1555,8 +1684,9 @@ function drawStaff(d){
   if(d>=40)for(let l=40;l<=d;l+=2)s+=`<line class="ln" x1="${x-16}" x2="${x+16}" y1="${y(l)}" y2="${y(l)}"/>`;
   s+=d<34?`<line class="stem" x1="${x+SP*.6}" x2="${x+SP*.6}" y1="${yy-1}" y2="${yy-SP*3.4}"/>`:`<line class="stem" x1="${x-SP*.6}" x2="${x-SP*.6}" y1="${yy+1}" y2="${yy+SP*3.4}"/>`;
   s+=`<ellipse class="nh" cx="${x}" cy="${yy}" rx="${SP*.68}" ry="${SP*.48}" transform="rotate(-20 ${x} ${yy})"/>`;
-  $('#s-staff').innerHTML=s;
+  return s;
 }
+function drawStaff(d){$('#s-staff').innerHTML=staffLines(d)}
 function staffNext(){
   const [a,b]=LV[sLv];let d;do{d=a+Math.floor(Math.random()*(b-a+1))}while(d===sNote);
   sNote=d;sLock=false;$('#s-staff').classList.remove('ok','no');drawStaff(d);
@@ -1952,7 +2082,7 @@ const PARTS={
   'Cevap':{l:"a'",c:'var(--c1)',m:[67,65,64,62,64,62,59,60],b:[48,43,43,48]},
   'A₁':{l:'A₁',c:'var(--c2)',m:PA.A.flatMap((n,i)=>i===7?[n,n]:[n,upperN(n)]),b:[48,48,43,48]},
   'A₂':{l:'A₂',c:'var(--c6)',m:PA.A.map(n=>n%12===4?n-1:n),b:[48,48,43,48]}};
-const FORMS={periyod:{ad:'Periyod',p:['Soru','Cevap'],d:'Soru (a) yarım kadansla, Re üzerinde asılı biter. Cevap (a\') aynı başlar ama Do\'da kapanır.'},
+const FORMS={periyod:{ad:'Periyod',p:['Soru','Cevap'],d:'Soru (a) Re üzerinde asılı biter, bas Sol\'de (V): yarım kadans. Cevap (a\') aynı başlar, bas Sol → Do (V → I) ile Do\'da kapanır: tam kadans.'},
   ikili:{ad:'İkili · AB',p:['A','B'],d:'İki karşıt bölüm. B, A\'ya dönmeden biter.'},
   uclu:{ad:'Üçlü · ABA',p:['A','B','A'],d:'Ayrıl ve geri dön: tanıdık A\'nın dönüşü dinleyene "eve geldik" hissi verir.'},
   rondo:{ad:'Rondo · ABACA',p:['A','B','A','C','A'],d:'Ana tema (A) her seferinde yeni bir bölümden sonra geri gelir.'},
@@ -2053,7 +2183,7 @@ function kRender(){const E=cpAnalyze(),bad=new Set(E.map(e=>e[0]));
   $('#k-grid').querySelectorAll('.cpcol button').forEach(b=>b.onclick=()=>{const i=+b.closest('.cpcol').dataset.i;up[i]=cpStep(up[i],+b.dataset.d);store.set('nota-cp',up);tone(CF[i],0,.5,.2);tone(up[i],0,.5,.24);kRender();$('#k-errs').innerHTML=''});
   $('#k-errn').textContent=E.length;return E}
 $('#k-check').onclick=()=>{const E=kRender();
-  if(!E.length){$('#k-errs').innerHTML='<li class="ok">Kusursuz birinci tür kontrpuan! Fux onaylardı.</li>';if(!store.get('nota-cp-done',false)){store.set('nota-cp-done',true);addXP(30)}}
+  if(!E.length){$('#k-errs').innerHTML='<li class="ok">Bu alıştırmanın bütün kurallarını karşıladın. Gerçek bir eserde kulağın ve öğretmenin de karar verir.</li>';if(!store.get('nota-cp-done',false)){store.set('nota-cp-done',true);addXP(30)}}
   else $('#k-errs').innerHTML=E.map(([i,t])=>`<li><b>${i+1}. nota:</b> ${t}</li>`).join('')};
 $('#k-play').onclick=()=>{stopAll();CF.forEach((m,i)=>{tone(m,i*.7,.65,.24);tone(up[i],i*.7,.65,.24);later(()=>[...$('#k-grid').children].forEach((c,j)=>c.classList.toggle('now',j===i)),i*700)});later(()=>[...$('#k-grid').children].forEach(c=>c.classList.remove('now')),CF.length*700)};
 $('#k-reset').onclick=()=>{up=CF.map(m=>m+12);store.set('nota-cp',up);kRender();$('#k-errs').innerHTML=''};
@@ -2182,21 +2312,21 @@ function genQ(lvl){const G=[];
   if(lvl===2||lvl===0){
     const i=[0,1,2,3,4,5,7,8,9,10,11][Math.floor(Math.random()*11)];
     G.push(shortQ(`${nm(CPC[i],i>=7)} majörün donanımında kaç değiştirici vardır?`,[ACC[i],...shuffle(ACC.filter((_,j)=>j!==i&&j!==6)).slice(0,3)],''));
-    const j=Math.floor(Math.random()*12),mn=x=>`${spName(spellUp(rootSpell(CPC[x],x>=7),9,6))} minör`;
+    const j=Math.floor(Math.random()*12),mn=x=>`${spBoth(spellUp(rootSpell(CPC[x],x>=7),9,6))} minör`;
     G.push(shortQ(`${nm(CPC[j],j>=7)} majörün relatif minörü hangisidir?`,[mn(j),...shuffle([...Array(12).keys()].filter(x=>x!==j)).slice(0,3).map(mn)],'Relatif minör, majörün 6. derecesindedir.'));
     const r=WHITE[Math.floor(Math.random()*7)],n=1+Math.floor(Math.random()*12),R0=rootSpell(r,false),T0=spellUp(R0,n%12,INUM[n]),o2=Math.floor((60+r+n-T0.a)/12)-1;
-    G.push(shortQ(`${spName(R0)}4 → ${spName(T0)}${o2} hangi aralıktır?`,[INTS[n][0],...shuffle([...Array(12).keys()].map(x=>x+1).filter(x=>x!==n)).slice(0,3).map(x=>INTS[x][0])],`${n} yarım ses.`));
-    const pc=Math.floor(Math.random()*12),ts=['maj','min','dim','dom7'],t=pick(ts),fl=flatRoot(pc),cn=(p,tt)=>short(p,flatRoot(p))+CH[tt].suf;
-    G.push(shortQ(`Notaları ${CH[t].iv.map((i,k)=>spName(spellUp(rootSpell(pc,fl),i,CHNUM[t][k]))).join(' – ')} olan akor hangisidir?`,[cn(pc,t),...shuffle([...ts.filter(x=>x!==t).map(x=>cn(pc,x)),cn((pc+7)%12,t),cn((pc+5)%12,t)]).slice(0,3)],''))}
+    G.push(shortQ(`${spName(R0)}4 → ${spName(T0)}${o2} (${R0.L+ACCS[R0.a]}4 → ${T0.L+ACCS[T0.a]}${o2}) hangi aralıktır?`,[INTS[n][0],...shuffle([...Array(12).keys()].map(x=>x+1).filter(x=>x!==n)).slice(0,3).map(x=>INTS[x][0])],`${n} yarım ses.`));
+    const pc=Math.floor(Math.random()*12),ts=['maj','min','dim','dom7'],t=pick(ts),fl=flatRoot(pc),cn=(p,tt)=>chBoth(p,tt,flatRoot(p));
+    G.push(shortQ(`Notaları ${CH[t].iv.map((i,k)=>spBoth(spellUp(rootSpell(pc,fl),i,CHNUM[t][k]))).join(' – ')} olan akor hangisidir?`,[cn(pc,t),...shuffle([...ts.filter(x=>x!==t).map(x=>cn(pc,x)),cn((pc+7)%12,t),cn((pc+5)%12,t)]).slice(0,3)],''))}
   if(lvl===3||lvl===0){const k=Math.floor(Math.random()*7),rt=WHITE[k],par=(rt-MAJ_OFF[k]+12)%12;
     const MN=['İyon','Dor','Frig','Lidya','Miksolidya','Eol','Lokryen'];
-    G.push(shortQ(`${short(rt)} ${MN[k]} hangi majör gamın notalarını kullanır?`,[nm(par)+' majör',...shuffle([0,2,4,5,7,9,11].filter(x=>x!==par)).slice(0,3).map(x=>nm(x)+' majör')],`${MN[k]}, majörün ${ORD[k]} derecesinden başlar.`))}
+    G.push(shortQ(`${nm(rt)} ${MN[k]} hangi majör gamın notalarını kullanır?`,[nm(par)+' majör',...shuffle([0,2,4,5,7,9,11].filter(x=>x!==par)).slice(0,3).map(x=>nm(x)+' majör')],`${MN[k]}, majörün ${ORD[k]} derecesinden başlar.`))}
   return G}
 let ex=null,exLvl=null;
 function exPassed(){const p=store.get('nota-passed',[]);return Array.isArray(p)?p:[]}
 const LOCK_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
 const LVC={1:'var(--c3)',2:'var(--c4)',3:'var(--c1)',4:'var(--c0)',0:'var(--accent)',5:'var(--c6)'};
-const LSUB={1:'Hiç bilmeyenler',2:'Çalan, söyleyen',3:'Beste, düzenleme',4:'Konservatuvar düzeyi'};
+const LSUB={1:'Hiç bilmeyenler',2:'Çalan, söyleyen',3:'Beste, düzenleme',4:'İleri teori'};
 function unlocked(l){if(store.get('nota-unlock-all',false)||l===5)return true;const p=exPassed();return l===1||(l===0?p.includes(4):p.includes(l-1))}
 function lessonsOf(l){return Object.keys(LVL_OF).filter(k=>LVL_OF[k]===l)}
 function lvlRender(){const p=exPassed(),seen=arr(store.get('nota-learned',[]));
@@ -2209,7 +2339,7 @@ function lvlRender(){const p=exPassed(),seen=arr(store.get('nota-learned',[]));
 function celebrate(l){const c=$('#cel'),nx={1:2,2:3,3:4,4:0}[l];
   const box=c.querySelector('.cel-box');box.style.setProperty('--lc',LVC[nx===undefined?0:nx]);
   if(l===0||l===5){$('#cel-n').textContent='★';$('#cel-sub').textContent='Sertifika kazandın';$('#cel-t').textContent=CERT[l];
-    $('#cel-p').textContent=l===0?'Dört seviyeyi ve Usta sınavını geçtin. Artık müzik teorisini gerçekten biliyorsun!':'Türk müziği ekini de tamamladın.';$('#cel-go').textContent='Sertifikayı gör'}
+    $('#cel-p').textContent=l===0?'Dört seviyeyi ve Usta sınavını geçtin. Müzik teorisinin bütün temel konularını bitirdin: artık kendi başına okuyabilir, analiz edebilir, yazabilirsin. Kulağını ve elini çalışmaya devam et!':'Türk müziği ekini de tamamladın.';$('#cel-go').textContent='Sertifikayı gör'}
   else{$('#cel-n').textContent=nx||'★';$('#cel-sub').textContent=nx?'Yeni seviye açıldı':'Son bölüm açıldı';$('#cel-t').textContent=nx?LVN[nx]:'Usta sınavı';
     $('#cel-p').textContent=`${CERT[l]} sertifikasını kazandın. `+(nx?`${LVN[nx]} seviyesinin dersleri artık açık.`:'Dört seviyenin karışık sorularıyla son sınava hazır mısın?');$('#cel-go').textContent=nx?LVN[nx]+' seviyesine geç':'Usta sınavına gir'}
   const back=document.activeElement;c.hidden=false;$('#cel-go').focus();confetti();const close=()=>{c.hidden=true;try{back&&back.focus()}catch(e){}};
@@ -2223,34 +2353,72 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
   [0,4,7,12].forEach((i,k)=>tone(72+i,k*.12,.5,.22))}
 function exBadges(){const p=exPassed();lvlRender();
   $('#ex-badges').innerHTML=[1,2,3,4,0,5].map(l=>`<div class="info" style="padding:10px 14px;${p.includes(l)?'':'opacity:.55'}"><b>${p.includes(l)?'✓ ':''}${CERT[l]}</b><span class="sub">${LVN[l]} sınavı${p.includes(l)?' · kazanıldı':''}</span></div>`).join('')}
-function exStart(l){exLvl=l;let qs;
-  if(l===0)qs=[1,2,3,4].flatMap(x=>shuffle(QB[x].map(q=>shortQ(...q))).slice(0,4)).concat(shuffle(genQ(0)).slice(0,4));
-  else{const g=genQ(l);qs=[...shuffle(QB[l].map(q=>shortQ(...q))).slice(0,10-g.length),...g]}
-  ex={qs:shuffle(qs),i:0,ok:0,lvl:l,miss:[]};exShow()}
-function exShow(){const box=$('#ex-box');
-  if(!ex){box.innerHTML=`<p class="sub"><b>${LVN[exLvl]}</b> sınavı: ${exLvl===0?20:10} soru, geçme notu %80.${exLvl&&exLvl<4?` Geçersen ${LVN[exLvl+1]} seviyesi açılır.`:exLvl===4?' Geçersen Usta sınavı açılır.':''}</p><div class="row"><button class="btn accent" type="button" id="ex-go">Sınava başla</button></div>`;$('#ex-go').onclick=()=>exStart(exLvl);return}
+const EX_TASKS={0:['stf','rhr','hiv'],1:['stf','rhr'],2:['iv','chq'],3:['hiv','chq','chq'],4:['hiv','chq','chq'],5:[]};
+function exSkills(l){return ['teori',...new Set(EX_TASKS[l].map(taskSkill))]}
+function exStart(l){
+  if(!unlocked(l))return;
+  stopAll();exLvl=l;
+  let theory;
+  if(l===0)theory=[1,2,3,4].flatMap(x=>shuffle(QB[x].map(q=>shortQ(...q))).slice(0,4)).concat(shuffle(genQ(0)).slice(0,4));
+  else{
+    const g=genQ(l);
+    theory=[...shuffle(QB[l].map(q=>shortQ(...q))).slice(0,10-g.length),...g];
+  }
+  const chordTypes=shuffle(CH_QUALITIES.slice(2)),level=l===0?4:l;
+  const practical=EX_TASKS[l].map((kind,i)=>{
+    const k=l===0&&kind==='hiv'?pick(['hiv','chq']):kind;
+    const item=newTask(k,level);
+    if(k==='chq'&&l>=3)item.t=i===1?chordTypes[0]:pick(CH_QUALITIES.filter(t=>t!==chordTypes[0]));
+    return {item,sk:taskSkill(k),limit:l===2&&k==='chq'?'basic':undefined};
+  });
+  const questions=shuffle(theory).slice(0,(l===0?20:10)-practical.length).map(q=>({item:{k:'mcq',...q},sk:'teori'}));
+  const skills=Object.fromEntries(exSkills(l).map(sk=>[sk,{ok:0,total:0}]));
+  ex={qs:shuffle([...questions,...practical]),i:0,ok:0,lvl:l,miss:[],skills,reviewSaved:false};
+  exShow(true);
+}
+function exShow(focus=false){
+  const box=$('#ex-box');
+  if(!ex){
+    const next=exLvl>0&&exLvl<4?` Geçersen ${LVN[exLvl+1]} seviyesi açılır.`:exLvl===4?' Geçersen Usta sınavı açılır.':'';
+    box.innerHTML=`<p class="sub"><b>${LVN[exLvl]}</b> sınavı · ${exLvl===0?20:10} soru · Geçme notu %80.${next}</p>
+      <p>Ölçülen beceriler · ${exSkills(exLvl).join(', ')}</p>
+      <div class="row"><button class="btn accent" type="button" id="ex-go">Sınava başla</button></div>`;
+    $('#ex-go').onclick=()=>exStart(exLvl);return;
+  }
   if(ex.i>=ex.qs.length)return exEnd();
-  const Q=ex.qs[ex.i],opts=shuffle(Q.a.map((t,j)=>({t,ok:j===0})));
-  box.innerHTML=`<div class="row spread"><span class="label">${LVN[ex.lvl]} · soru ${ex.i+1} / ${ex.qs.length}</span><span class="score">Doğru <b>${ex.ok}</b></span></div>
-    <div class="qprog"><i style="width:${ex.i/ex.qs.length*100}%"></i></div><p class="qtext">${Q.q}</p>
-    <div class="qopts">${opts.map((o,j)=>`<button type="button" class="btn" data-j="${j}">${o.t}</button>`).join('')}</div><div class="feedback" id="ex-fb"></div>`;
-  box.querySelectorAll('.qopts .btn').forEach(b=>b.onclick=()=>{if(b.parentElement.dataset.done)return;b.parentElement.dataset.done=1;const o=opts[+b.dataset.j];
-    box.querySelectorAll('.qopts .btn').forEach((x,j)=>{if(opts[j].ok)x.classList.add('ok')});
-    if(o.ok){ex.ok++;$('#ex-fb').className='feedback ok';$('#ex-fb').textContent='Doğru! '+(Q.e||'')}else{ex.miss.push({q:Q.q,a:Q.a[0],e:Q.e});b.classList.add('no');$('#ex-fb').className='feedback no';$('#ex-fb').textContent='Yanlış. Doğrusu: '+Q.a[0]+'. '+(Q.e||'')}
-    const nx=document.createElement('button');nx.type='button';nx.className='btn primary';nx.textContent=ex.i+1<ex.qs.length?'Sonraki soru →':'Sonucu gör';nx.onclick=()=>{ex.i++;exShow()};
-    $('#ex-fb').after(nx);nx.focus()})}
+  const {item,sk,limit}=ex.qs[ex.i];
+  box.innerHTML=`<div class="row spread"><span class="label">${LVN[ex.lvl]} · Soru ${ex.i+1} / ${ex.qs.length} · ${sk}</span>
+    <span class="score">Doğru <b>${ex.ok}</b></span></div>
+    <div class="qprog"><i style="width:${ex.i/ex.qs.length*100}%"></i></div><div class="ex-task"></div>`;
+  renderTask(box.querySelector('.ex-task'),item,({ok,choice,actions,feedback})=>{
+    ex.skills[sk].total++;
+    if(ok){ex.ok++;ex.skills[sk].ok++}
+    else{ex.miss.push({item,q:choice.q,a:choice.a[0],e:choice.e});feedback.textContent=['Yanlış. Doğrusu: '+choice.a[0]+'.',choice.e].filter(Boolean).join(' ')}
+    box.querySelector('.score b').textContent=ex.ok;
+    taskButton(actions,ex.i+1<ex.qs.length?'Sonraki soru →':'Sonucu gör','primary',()=>{stopAll();ex.i++;exShow(true)}).focus();
+  },{limit,focus});
+  box.querySelector('.feedback').id='ex-fb';
+}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function exEnd(){const L=ex.lvl,n=ex.qs.length,pct=Math.round(ex.ok/n*100),pass=pct>=80,box=$('#ex-box'),miss=ex.miss;
+  if(!ex.reviewSaved){miss.forEach(({item})=>updateReview(item,false));ex.reviewSaved=true}
   let first=false;if(pass){const p=exPassed();if(!p.includes(L)){first=true;p.push(L);store.set('nota-passed',p);addXP(L===0?100:20+L*10)}exBadges()}
   const who=String(store.get('nota-name','')||'').slice(0,60);
   const missHTML=miss.length?`<div class="stack"><span class="label">Tekrar etmen gerekenler (${miss.length})</span><ul class="errs">${miss.map(m=>`<li><b>${esc(m.q)}</b><br>Doğrusu: ${esc(m.a)}${m.e?' · '+esc(m.e):''}</li>`).join('')}</ul></div>`:'';
-  box.innerHTML=(pass?`<div class="cert"><span class="label">Nota Atölyesi · ${LVN[L]} sınavı</span><h3>${CERT[L]}</h3><span class="who" id="ex-who"></span>
-      <p>${n} sorudan <b>${ex.ok}</b> doğru (%${pct}) ile bu sertifikayı kazandı.</p><span class="sub">${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</span></div>
+  box.innerHTML=(pass?`<div class="cert"><span class="label">Nota Atölyesi · ${LVN[L]} sınavı · tamamlama belgesi</span><h3>${CERT[L]}</h3><span class="who" id="ex-who"></span>
+      <p>${n} sorudan <b>${ex.ok}</b> doğru (%${pct}) ile bu seviyenin sınavını geçti. Bu belge uygulama içi bir tamamlama belgesidir; resmî bir diploma değildir.</p><span class="sub">${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</span></div>
       <div class="row"><label for="ex-name" class="label">Sertifikadaki ad</label><input type="text" id="ex-name" maxlength="60" placeholder="Adını yaz"><button class="btn" type="button" id="ex-again">Tekrar çöz</button></div>`
-    :`<div class="info"><span class="big">%${pct} · ${n} sorudan ${ex.ok} doğru</span><span>Sertifika için %80 gerekiyor. Aşağıdaki konuları ilgili derslerin Öğren bölümünden tekrar et ve yeniden dene: sorular her seferinde değişir.</span></div><div class="row"><button class="btn accent" type="button" id="ex-again">Yeniden dene</button></div>`)+missHTML;
-  $('#ex-again').onclick=()=>exStart(L);if(first)setTimeout(()=>celebrate(L),400);
+    :`<div class="info"><span class="big">%${pct} · ${n} sorudan ${ex.ok} doğru</span><span>Sertifika için %80 gerekiyor. Aşağıdaki konuları ilgili derslerin Öğren bölümünden tekrar et ve yeniden dene: sorular her seferinde değişir.</span></div><div class="row"><button class="btn accent" type="button" id="ex-again">Yeniden dene</button></div>`);
+  const breakdown=Object.entries(ex.skills).map(([sk,{ok,total}])=>`<li>${sk} · ${ok} / ${total}</li>`).join('');
+  box.insertAdjacentHTML('beforeend',`<div class="stack"><h3>Beceriye göre sonuç</h3><ul>${breakdown}</ul></div>`);
+  if(miss.length)taskButton(box,'Yanlışları çalış','primary',()=>{
+    pendingReview=[...new Map(miss.map(({item})=>[taskId(item),item])).values()];
+    location.hash='#bugun';
+  });
+  box.insertAdjacentHTML('beforeend',missHTML);
+  $('#ex-again').onclick=()=>exStart(L);if(first)later(()=>celebrate(L),400);
   const inp=$('#ex-name');if(inp){inp.value=who;$('#ex-who').textContent=who||'Adın';inp.oninput=()=>{store.set('nota-name',inp.value);$('#ex-who').textContent=inp.value||'Adın'}}}
-function exBuild(){if(exLvl===null||!unlocked(exLvl))exLvl=unlocked(curLvl)?curLvl:1;if(ex&&(ex.lvl!==exLvl||!unlocked(ex.lvl)))ex=null;chipsInto('#ex-levels',[1,2,3,4,0,5].map(l=>[l,LVN[l]]),exLvl,v=>{exLvl=+v;ex=null;exShow()});
+function exBuild(){if(exLvl===null||!unlocked(exLvl))exLvl=unlocked(curLvl)?curLvl:1;if(ex&&(ex.lvl!==exLvl||!unlocked(ex.lvl)))ex=null;chipsInto('#ex-levels',[1,2,3,4,0,5].map(l=>[l,LVN[l]]),exLvl,v=>{exLvl=+v;ex=null;stopAll();exShow()});
   $$('#ex-levels .chip').forEach(b=>{if(!unlocked(+b.dataset.v)){b.disabled=true;b.title='Kilitli';b.innerHTML=LOCK_SVG.replace('<svg','<svg style="width:12px;height:12px;vertical-align:-1px"')+' '+b.textContent}});exShow();exBadges()}
 
 /* ================= ÖĞREN: görsel ve interaktif öğeler ================= */
@@ -2381,10 +2549,10 @@ notalar:[
  {t:'Yedi nota adı',x:`<p>Batı müziğinde yalnızca yedi nota adı vardır: <b>Do, Re, Mi, Fa, Sol, La, Si</b>. Si'den sonra yine Do gelir, ama bu Do öncekinden daha incedir. İki Do arasındaki mesafeye <b>oktav</b> denir.</p>
   ${tb(['Solfej','Do','Re','Mi','Fa','Sol','La','Si'],[['Harf','C','D','E','F','G','A','B']])}
   <p>Harfli sistem akor sembollerinde, gitar tablarında ve müzik yazılımlarında kullanılır. Do = C, La = A demektir. Bu sitede notalar hep iki adıyla birlikte yazılır; bir sonraki konu bu iki sistemi ayrıntılı öğretiyor.</p>
-  ${exm(`<p>Sağdaki piyanoda Do4'ten Do5'e kadar beyaz tuşları çal: Do Re Mi Fa Sol La Si Do. Son Do, ilkinin bir oktav üstüdür. ${pl("C4 C5","İki Do'yu dinle",{gap:.7})}</p>`)}`,
+  ${exm(`<p>Görseldeki piyanoda Do4'ten Do5'e kadar beyaz tuşları çal: Do Re Mi Fa Sol La Si Do. Son Do, ilkinin bir oktav üstüdür. ${pl("C4 C5","İki Do'yu dinle",{gap:.7})}</p>`)}`,
   v:kb("C4-C5","C4 D4 E4 F4 G4 A4 B4 C5",{c:"Do'dan Do'ya: 8 nota, 7 ad"})},
  {t:'Do mu, C mi? İki isim sistemi',x:`<p>Aynı notanın iki adı vardır ve ikisini de bilmen gerekir:</p>
-  <ul><li><b>Solfej</b> (Do Re Mi Fa Sol La Si): Türkiye, İtalya, Fransa, İspanya ve Latin Amerika'da okulda ve konservatuvarda kullanılır.</li><li><b>Harf</b> (C D E F G A B): İngilizce ve Almanca kaynaklarda, akor sembollerinde, gitar tablarında, DAW programlarında ve akort cihazlarında kullanılır.</li></ul>
+  <ul><li><b>Solfej</b> (Do Re Mi Fa Sol La Si): Türkiye, İtalya, Fransa, İspanya ve Latin Amerika'da okulda ve konservatuvarda kullanılır.</li><li><b>Harf</b> (C D E F G A B): İngilizce kaynaklarda, akor sembollerinde, gitar tablarında, DAW programlarında ve akort cihazlarında kullanılır.</li></ul>
   ${tb(['Solfej','Harf','Nasıl akılda kalır?'],[['Do','C','Alfabe A\'dan değil, C\'den başlıyor gibi düşün'],['Re','D','C\'den sonraki harf'],['Mi','E',''],['Fa','F',''],['Sol','G',''],['La','A','La = A: akort notası (440 Hz)'],['Si','B','Almanca kaynaklarda H yazılır; B orada Si♭ demektir']])}
   <h4>Değiştiriciler ve oktav numarası</h4>
   <p>Diyez ve bemol iki sistemde de aynı yazılır: Fa♯ = F♯, Si♭ = B♭. Oktav numarası harfin yanına eklenir: piyanonun ortasındaki Do = <b>C4</b>, akort La'sı = <b>A4</b>.</p>
@@ -2395,7 +2563,7 @@ notalar:[
   v:kb("C4-C5","C4 D4 E4 F4 G4 A4 B4 C5",{c:"Her tuşun iki adı: Do = C, Re = D, Mi = E…"})},
  {t:'Piyanoda yön bulmak',x:`<p>Siyah tuşlar <b>ikili</b> ve <b>üçlü</b> gruplar hâlinde tekrar eder. Bu düzen sayesinde her notayı bakmadan bulabilirsin:</p>
   <ul><li><b>Do</b>, ikili siyah grubun hemen solundaki beyaz tuştur.</li><li><b>Fa</b>, üçlü siyah grubun hemen solundaki beyaz tuştur.</li><li>Diğer notalar bunlardan sayılır: Do'nun sağı Re, Fa'nın sağı Sol.</li></ul>
-  ${exm(`<p>88 tuşlu bir piyanoda 8 tane Do vardır ve hepsi aynı yerdedir: bir ikili grubun solunda. Sağda üç farklı oktavda Do ve Fa işaretli.</p>`)}`,
+  ${exm(`<p>88 tuşlu bir piyanoda 8 tane Do vardır ve hepsi aynı yerdedir: bir ikili grubun solunda. Görselde üç farklı oktavda Do ve Fa işaretli.</p>`)}`,
   v:kb("C3-C5","C3 F3 C4 F4 C5",{c:"Do'lar ve Fa'lar: hep aynı yerde"})},
  {t:'Yarım ses ve tam ses',x:`<p>Piyanoda yan yana iki tuş arasındaki mesafeye (siyahlar dahil) <b>yarım ses</b> denir. Batı müziğinin en küçük adımıdır. İki yarım ses bir <b>tam ses</b> eder.</p>
   <ul><li><b>Mi–Fa</b> ve <b>Si–Do</b> arasında siyah tuş yoktur: bunlar <b>yarım ses</b>tir.</li><li><b>Do–Re</b> arasında Do♯ vardır: Do–Re <b>tam ses</b>tir.</li><li>Bir oktavda tam <b>12 yarım ses</b> vardır.</li></ul>
@@ -2424,7 +2592,7 @@ notalar:[
 porte:[
  {t:'Porte',x:`<p>Notalar <b>5 çizgi ve 4 aralıktan</b> oluşan porteye yazılır. Çizgiler ve aralar <b>aşağıdan yukarı</b> sayılır. Nota ne kadar yukarıdaysa ses o kadar incedir.</p>
   <p>Notalar sırayla çizgiden araya, aradan çizgiye çıkar; her adım bir sonraki nota adıdır.</p>
-  ${exm(`<p>Sağdaki dizi Mi4'ten Fa5'e kadar çıkar: çizgi, ara, çizgi, ara… Notalara tek tek tıklayıp dinleyebilirsin.</p>`)}`,
+  ${exm(`<p>Görseldeki dizi Mi4'ten Fa5'e kadar çıkar: çizgi, ara, çizgi, ara… Notalara tek tek tıklayıp dinleyebilirsin.</p>`)}`,
   v:st("E4 F4 G4 A4 B4 C5 D5 E5 F5",{c:"Mi4'ten Fa5'e: çizgi, ara, çizgi…"})},
  {t:'Sol anahtarı',x:`<p>Portenin başındaki <b>anahtar</b>, çizgilerin hangi notalar olduğunu belirler. <b>Sol anahtarı</b> kıvrımıyla aşağıdan <b>2. çizgiyi</b> sarar ve onu <b>Sol4</b> yapar.</p>
   ${tb(['Konum','Notalar (aşağıdan)'],[['Çizgiler','Mi – Sol – Si – Re – Fa'],['Aralar','Fa – La – Do – Mi']])}
@@ -2433,7 +2601,7 @@ porte:[
   v:st("E4 G4 B4 D5 F5",{c:"Çizgiler: Mi Sol Si Re Fa"})+st("F4 A4 C5 E5",{c:"Aralar: Fa La Do Mi"})},
  {t:'Ek çizgiler ve orta Do',x:`<p>Porteye sığmayan notalar için kısa <b>ek çizgiler</b> çizilir. Her ek çizgi, portenin devamı gibi sayılır.</p>
   <ul><li><b>Orta Do (Do4)</b>, portenin altındaki ilk ek çizgidedir.</li><li><b>La5</b>, portenin üstündeki ilk ek çizgidedir.</li><li>Çok fazla ek çizgi okumayı zorlaştırırsa <b>8va</b> işareti kullanılır: "bir oktav yukarı çal".</li></ul>
-  ${exm(`<p>Sağdaki örnekte önce aşağı (La3, Si3, Do4) sonra yukarı (La5, Si5, Do6) ek çizgili notalar var. Do6 için iki ek çizgi gerekir.</p>`)}`,
+  ${exm(`<p>Görseldeki örnekte önce aşağı (La3, Si3, Do4) sonra yukarı (La5, Si5, Do6) ek çizgili notalar var. Do6 için iki ek çizgi gerekir.</p>`)}`,
   v:st("A3 B3 C4 D4 A5 B5 C6",{c:"Ek çizgili notalar"})},
  {t:'Fa anahtarı ve büyük porte',x:`<p><b>Fa anahtarı</b> iki noktasıyla aşağıdan <b>4. çizgiyi</b> sarar ve onu <b>Fa3</b> yapar. Bas gitar, çello, fagot, tuba ve piyanonun sol eli bu anahtarla okunur.</p>
   ${tb(['Konum','Notalar (aşağıdan)'],[['Çizgiler','Sol – Si – Re – Fa – La'],['Aralar','La – Do – Mi – Sol']])}
@@ -2448,13 +2616,13 @@ porte:[
   v:st("C4 G4 B4 C5 F5",{c:"Nirengi notaları"})},
  {t:'Donanım ve geçici işaretler',x:`<p>Anahtarın hemen yanına yazılan diyez ya da bemollere <b>donanım</b> denir. Donanım <b>bütün parça boyunca</b> ve <b>her oktavda</b> geçerlidir.</p>
   <p>Notanın hemen önüne yazılan değiştiriciye <b>geçici işaret</b> denir. Yalnızca <b>o ölçünün sonuna kadar</b> geçerlidir. Natürel (♮) bir işareti iptal eder.</p>
-  ${exm(`<p>Sol majör donanımında tek bir Fa♯ vardır. Notanın yanında işaret olmasa bile bütün Fa'lar Fa♯ çalınır. Sağdaki ilk örnekte son nota Fa olarak yazılmış ama Fa♯ sesi verir.</p>`)}`,
+  ${exm(`<p>Sol majör donanımında tek bir Fa♯ vardır. Notanın yanında işaret olmasa bile bütün Fa'lar Fa♯ çalınır. Görseldeki ilk örnekte son nota Fa olarak yazılmış ama Fa♯ sesi verir.</p>`)}`,
   v:st("G4 A4 B4 C5 D5 E5 F#5~ G5",{key:"F#5",c:"Sol majör: donanımdaki Fa♯ tüm Fa'lara uygulanır"})+st("F#4 G4 Fn4 E4",{c:"Geçici diyez ve onu iptal eden natürel"})}],
 ritim:[
  {t:'Vuruş ve tempo',x:`<p>Müziğin eşit aralıklarla atan nabzına <b>vuruş</b> denir. Bir şarkıda ayağını vurduğun yerler vuruşlardır. Vuruşların hızına <b>tempo</b> denir.</p>
   <p>Tempo <b>BPM</b> (beats per minute, dakikadaki vuruş sayısı) ile ölçülür:</p>
   <ul><li>60 BPM: saniyede 1 vuruş (saatin tik takı)</li><li>120 BPM: saniyede 2 vuruş (hızlı yürüyüş, çoğu pop şarkı)</li><li>174 BPM: drum and bass</li></ul>
-  ${exm(`<p>Sağdaki metronomu 60 BPM'de başlat, sonra 120'ye geç. Hız iki katına çıkar; ama müziğin karakteri de değişir.</p>`)}`,
+  ${exm(`<p>Görseldeki metronomu 60 BPM'de başlat, sonra 120'ye geç. Hız iki katına çıkar; ama müziğin karakteri de değişir.</p>`)}`,
   v:metro("60,90,120",'Tempoyu değiştir, farkı hisset')},
  {t:'Tempo terimleri',x:`<p>Klasik partisyonlarda tempo çoğunlukla İtalyanca kelimelerle yazılır:</p>
   ${tb(['Terim','Anlamı','Yaklaşık BPM'],[['Largo','çok ağır, geniş','40–60'],['Adagio','ağır','66–76'],['Andante','yürür gibi','76–108'],['Moderato','orta','108–120'],['Allegro','hızlı, neşeli','120–156'],['Presto','çok hızlı','168+']])}
@@ -2462,7 +2630,7 @@ ritim:[
   v:metro("50,90,140,180",'Largo · Andante · Allegro · Presto',{labels:'Largo,Andante,Allegro,Presto'})},
  {t:'Nota değerleri',x:`<p>Nota değerleri bir sesin <b>ne kadar süreceğini</b> gösterir. Her değer bir öncekinin <b>yarısıdır</b>.</p>
   ${tb(['Nota','4/4\'te süre','Eşiti'],[['Birlik','4 vuruş','2 ikilik'],['İkilik','2 vuruş','2 dörtlük'],['Dörtlük','1 vuruş','2 sekizlik'],['Sekizlik','½ vuruş','2 onaltılık'],['Onaltılık','¼ vuruş','2 otuzikilik']])}
-  ${exm(`<p>Sağdaki her satır bir 4/4 ölçüyü doldurur: 1 birlik = 2 ikilik = 4 dörtlük = 8 sekizlik. Tık sesi vuruşu gösterir.</p>`)}`,
+  ${exm(`<p>Görseldeki her satır bir 4/4 ölçüyü doldurur: 1 birlik = 2 ikilik = 4 dörtlük = 8 sekizlik. Tık sesi vuruşu gösterir.</p>`)}`,
   v:rh("4","Birlik: tek nota, 4 vuruş")+rh("2 2","İkilik: 2 nota")+rh("1 1 1 1","Dörtlük: her vuruşa bir nota")+rh(".5 .5 .5 .5 .5 .5 .5 .5","Sekizlik: her vuruşa iki nota")},
  {t:'Sus işaretleri',x:`<p>Müzikte sessizlik de yazılır. Her nota değerinin aynı süreyi gösteren bir <b>sus</b> işareti vardır: birlik sus, ikilik sus, dörtlük sus, sekizlik sus…</p>
   <p>Sus sırasında vuruşlar devam eder; sadece ses çıkmaz. Ritmi saymayı bırakmamak gerekir.</p>
@@ -2475,7 +2643,7 @@ ritim:[
   v:rh("1.5 .5 1.5 .5","Noktalı dörtlük + sekizlik")+rh("3 1","Noktalı ikilik + dörtlük")},
  {t:'Üçleme',x:`<p><b>Üçleme</b>, normalde iki notanın sığdığı süreye <b>üç eşit nota</b> yerleştirir. Üstüne "3" yazılır.</p>
   <p>Sekizlik üçleme: bir vuruşa üç nota. Bu his blues, caz ve 12/8'lik baladların temelidir.</p>
-  ${exm(`<p>Sağdaki ölçüde ilk iki vuruşta üçlemeler, son iki vuruşta düz sekizlikler var. Aradaki farkı dinle: üçlemeler "yu-var-lak", sekizlikler "düz" akar.</p>`)}`,
+  ${exm(`<p>Görseldeki ölçüde ilk iki vuruşta üçlemeler, son iki vuruşta düz sekizlikler var. Aradaki farkı dinle: üçlemeler "yu-var-lak", sekizlikler "düz" akar.</p>`)}`,
   v:rh(".333 .333 .334 .333 .333 .334 .5 .5 .5 .5","Üçlemeler ve düz sekizlikler")},
  {t:'Ölçü ve ölçü işareti',x:`<p>Vuruşlar <b>ölçüler</b> içinde gruplanır. Ölçüler porte üzerinde dikey <b>ölçü çizgileriyle</b> ayrılır. Parçanın başındaki <b>ölçü işareti</b> iki sayıdan oluşur:</p>
   <ul><li><b>Üst sayı:</b> basit ölçülerde (2/4, 3/4, 4/4) ölçüdeki vuruş sayısı</li><li><b>Alt sayı:</b> sayılan nota değeri (4 = dörtlük, 8 = sekizlik, 2 = ikilik)</li><li>6/8 gibi <b>bileşik</b> ölçülerde üst sayı sekizlik sayısıdır; sekizlikler 3'erli gruplanır, bu yüzden 6/8 iki büyük vuruş gibi hissedilir (Ders 9).</li></ul>
@@ -2484,7 +2652,7 @@ ritim:[
   v:metro("100",'Ölçüyü değiştir: ilk vuruş vurgulu',{beats:'2,3,4'})},
  {t:'Güçlü vuruş ve backbeat',x:`<p>Ölçünün <b>ilk vuruşu</b> en güçlüsüdür. 4/4'te 1. vuruş güçlü, 3. vuruş yarı güçlü, 2 ve 4 zayıftır.</p>
   <p>Pop, rock ve funk'ta trampet zayıf vuruşlara (2 ve 4) vurur. Buna <b>backbeat</b> denir ve modern popüler müziğin imzasıdır. Seyirci de konserlerde 2 ve 4'te el çırpar.</p>
-  ${exm(`<p>Sağdaki temel rock ritminde bas davul 1 ve 3'te, trampet 2 ve 4'te, zil her sekizlikte çalar.</p>`)}
+  ${exm(`<p>Görseldeki temel rock ritminde bas davul 1 ve 3'te, trampet 2 ve 4'te, zil her sekizlikte çalar.</p>`)}
   ${qz("3/4 ölçüde bir ölçüde kaç dörtlük vardır?",["3","4","2","6"],"Üst sayı vuruş sayısını gösterir.")}`,
   v:pat("X...X...|..X...X.|xxxxxxxx",'Temel rock: bas davul, trampet, zil',{names:'Bas davul|Trampet|Zil',kit:'drum',sub:2,bpm:100,gs:'2,4,6'})}],
 araliklar:[
@@ -2545,7 +2713,7 @@ gamlar:[
  {t:'Relatif ve paralel minör',x:`<p>Her majör tonun aynı notaları ve aynı donanımı paylaşan bir <b>relatif minörü</b> vardır. Relatif minör, majörün <b>6. derecesinden</b> başlar; yani toniğin <b>3 yarım ses altındadır</b>.</p>
   ${tb(['Majör','Relatif minör'],[['Do majör','La minör'],['Sol majör','Mi minör'],['Fa majör','Re minör'],['Re majör','Si minör']])}
   <p>Aynı kökten başlayan majör ve minöre ise <b>paralel</b> denir: Do majör ve Do minör. Paralel tonlar farklı notaları kullanır ama aynı merkezi paylaşır.</p>
-  ${exm(`<p>Sağdaki iki gam aynı beyaz tuşları kullanır. Fark, hangi notanın "ev" olduğudur: Do majörde Do, La minörde La.</p>`)}`,
+  ${exm(`<p>Görseldeki iki gam aynı beyaz tuşları kullanır. Fark, hangi notanın "ev" olduğudur: Do majörde Do, La minörde La.</p>`)}`,
   v:sc("C4","2 2 1 2 2 2 1","Do majör")+sc("A3","2 1 2 2 1 2 2","La minör: aynı notalar, La'dan")},
  {t:'Minörün üç hâli',x:`${tb(['Minör','Adımlar','Özelliği'],[['Doğal','T Y T T Y T T','Majöre göre 3, 6 ve 7. dereceler pes'],['Armonik','T Y T T Y 1½ Y','7. derece yükseltilir: yeden oluşur; 6–7 arası artık ikili'],['Melodik','T Y T T T T Y','Çıkarken 6 ve 7 yükselir; klasikte inerken doğal minör']])}
   <p>Doğal minörde 7. derece toniğe tam ses uzaklıktadır; güçlü bir çekim yoktur. Bu yüzden klasik müzik 7. dereceyi yükselterek <b>armonik minör</b> kullanır. 6 ile 7 arasında oluşan 1½ seslik sıçrama ona "doğulu" bir renk verir.</p>
@@ -2579,7 +2747,7 @@ akorlar:[
   v:st("C4+E4+G4+B4=maj7 C4+E4+G4+Bb4=7 C4+Eb4+G4+Bb4=m7 C4+Eb4+Gb4+Bb4=ø7 C4+Eb4+Gb4+Bbb4=°7",{c:"Beş yedili akor",gap:1.2})},
  {t:'Dominant 7 ve çözülme',x:`<p><b>Dominant 7</b> akoru majör tonun <b>V. derecesinde</b> doğal olarak oluşur: Do majörde <b>Sol7 = Sol Si Re Fa</b>.</p>
   <p>İçindeki <b>Si–Fa tritonu</b> çok gergindir ve şöyle çözülür: Si (yeden) yukarı Do'ya, Fa (yedili) aşağı Mi'ye. Böylece Do majör akoruna varılır. Bu V7 → I hareketi tonal müziğin en güçlü kapanışıdır.</p>
-  ${exm(`<p>Sağdaki örnekte Sol7'den Do'ya geçişi dinle ve piyanoda hangi sesin nereye gittiğini izle.</p>`)}`,
+  ${exm(`<p>Görseldeki örnekte Sol7'den Do'ya geçişi dinle ve piyanoda hangi sesin nereye gittiğini izle.</p>`)}`,
   v:pr("V7,G,7,G3 F4 G4 B4;I,C,,C3 E4 G4 C5,4","Sol7 → Do: Si yukarı, Fa aşağı")+kb("G3-G4","G3+B3+D4+F4",{p:'chord',c:"Sol7: Sol Si Re Fa"})},
  {t:'Bir gamın akorları',x:`<p>Gamın her derecesine yalnızca gamın notalarıyla akor kurulursa, her majör tonda aynı kalıp çıkar:</p>
   <p style="font-family:var(--f-mono);font-size:18px;font-weight:700">I – ii – iii – IV – V – vi – vii°</p>
@@ -2606,7 +2774,7 @@ armoni:[
   v:pr("T · I,C,,C3 E4 G4 C5;S · IV,F,,F3 F4 A4 C5;D · V,G,,G3 D4 G4 B4;T · I,C,,C3 E4 G4 C5,4","T – S – D – T")+pr("T · I,C,,C3 E4 G4 C5;S · ii⁶,D,m/F,F3 F4 A4 D5;D · V,G,,G3 D4 G4 B4;T · I,C,,C3 E4 G4 C5,4","ii, IV'ün yerine")},
  {t:'Kadanslar',x:`<p><b>Kadans</b>, müzik cümlesinin sonundaki akor kalıbıdır: noktalama işareti gibidir.</p>
   ${tb(['Kadans','Akorlar','Etki'],[['Tam (otantik)','V → I','Nokta: kesin kapanış. İki akor kök durumda ve sopranoda tonik varsa <b>kusursuz</b> tam kadans.'],['Yarım','… → V','Virgül ya da soru işareti'],['Plagal','IV → I','"Amin": yumuşak kapanış'],['Aldatıcı','V → vi','Sürpriz: beklenen tonik gelmez']])}
-  ${exm(`<p>Sağdaki dört kadansı dinle ve son akorda ne hissettiğine dikkat et. Pratik bölümündeki kulak testi bu dört kadansı sorar.</p>`)}`,
+  ${exm(`<p>Görseldeki dört kadansı dinle ve son akorda ne hissettiğine dikkat et. Pratik bölümündeki kulak testi bu dört kadansı sorar.</p>`)}`,
   v:pr(CAD[0].p,'Tam kadans')+pr(CAD[1].p,'Yarım kadans')+pr(CAD[2].p,'Plagal kadans')+pr(CAD[3].p,'Aldatıcı kadans')},
  {t:'Kadans 6/4 ve Frig kadansı',x:`<p><b>Kadans 6/4'ü</b> (I⁶₄ – V – I), tam kadanstan önce gelen bir süstür. I⁶₄ akoru Do akoru gibi görünür ama aslında V'nin üzerindeki iki <b>gecikmedir</b>: Mi → Re ve Do → Si inerek V'ye çözülür. Klasik konçertolarda solistin kadansı bu akordan önce başlar.</p>
   <p><b>Frig yarım kadansı</b> minör tonda iv⁶ → V'dir. Basta yarım ses iniş (Fa → Mi) vardır. Barok yavaş bölümlerin karakteristik sonudur.</p>`,
@@ -2630,7 +2798,7 @@ modlar:[
   ${exm(`<p>Do majör ile Re Dor aynı yedi beyaz tuşu kullanır. Ama Re'yi "ev" yapınca dizi minör ve biraz umutlu duyulur.</p>`)}`,
   v:sc("D4","2 1 2 2 2 1 2","Re Dor: beyaz tuşlar, Re'den Re'ye")},
  {t:'Yedi mod',x:`${tb(['Mod','Kaçıncı derece','Formül','Ayırt eden','Renk'],[['İyon','1.','1 2 3 4 5 6 7','–','Majör'],['Dor','2.','1 2 ♭3 4 5 6 ♭7','♮6','Minör ama umutlu'],['Frig','3.','1 ♭2 ♭3 4 5 ♭6 ♭7','♭2','Karanlık, İspanyol'],['Lidya','4.','1 2 3 ♯4 5 6 7','♯4','Rüya gibi, en parlak'],['Miksolidya','5.','1 2 3 4 5 6 ♭7','♭7','Rahat, rock'],['Eol','6.','1 2 ♭3 4 5 ♭6 ♭7','♭6','Doğal minör'],['Lokryen','7.','1 ♭2 ♭3 4 ♭5 ♭6 ♭7','♭5','En karanlık']])}
-  ${exm(`<p>Sağda yedi modu aynı kökten (Do) çalabilirsin. Formüldeki altı çizili derece modun karakteristik notasıdır.</p>`)}`,
+  ${exm(`<p>Görselde yedi modu aynı kökten (Do) çalabilirsin. Formüldeki altı çizili derece modun karakteristik notasıdır.</p>`)}`,
   v:`<div class="w" data-w="modes"><p class="cap">Do'dan yedi mod: modu seç, dinle</p></div>`},
  {t:'Ana gam yöntemi',x:`<p>"Bu mod hangi notaları kullanır?" sorusunun cevabı ana gamdır. Modun kaçıncı dereceden başladığını bil, geri say:</p>
   <ul><li><b>Re Dor:</b> Dor 2. derecedir. Re'nin bir tam ses altı Do → <b>Do majör</b>'ün notaları.</li><li><b>Mi Frig:</b> Frig 3. derecedir. Mi'nin büyük üçlü altı Do → yine <b>Do majör</b>.</li><li><b>Sol Miksolidya:</b> 5. derece. Sol'ün tam beşli altı Do → <b>Do majör</b>.</li><li><b>La Dor:</b> La'nın tam ses altı Sol → <b>Sol majör</b>'ün notaları (Fa♯ var).</li></ul>
@@ -2645,21 +2813,21 @@ modlar:[
 'ileri-ritim':[
  {t:'Basit ve bileşik ölçüler',x:`<p><b>Basit</b> ölçülerde vuruş ikiye bölünür: 2/4, 3/4, 4/4. <b>Bileşik</b> ölçülerde her vuruş <b>üçe</b> bölünür ve vuruş birimi noktalı dörtlüktür:</p>
   ${tb(['Bileşik','Vuruş sayısı','Basit karşılığı'],[['6/8','2','2/4'],['9/8','3','3/4'],['12/8','4','4/4']])}
-  ${exm(`<p>3/4 ile 6/8 aynı sayıda sekizlik içerir ama farklı hissedilir: 3/4 "<b>1</b>-2-3" (üç vuruş), 6/8 "<b>1</b>-2-3-<b>2</b>-2-3" (iki büyük vuruş). Sağdaki iki satırı karşılaştır.</p>`)}`,
+  ${exm(`<p>3/4 ile 6/8 aynı sayıda sekizlik içerir ama farklı hissedilir: 3/4 "<b>1</b>-2-3" (üç vuruş), 6/8 "<b>1</b>-2-3-<b>2</b>-2-3" (iki büyük vuruş). Görseldeki iki satırı karşılaştır.</p>`)}`,
   v:pat("X.x.x.","3/4: üç vuruş (2+2+2)",{names:'3/4',sub:2,bpm:90,gs:'2,4'})+pat("X..x..","6/8: iki büyük vuruş (3+3)",{names:'6/8',sub:3,bpm:60,gs:'3'})},
  {t:'Tek sayılı ölçüler',x:`<p>5/4, 7/8 gibi ölçüler <b>eşit olmayan gruplara</b> bölünür, bu yüzden ritim "topallar". Grupları sayarak çalınır: 7/8 = "1-2 1-2 1-2-3".</p>
   ${tb(['Ölçü','Gruplama','Nerede?'],[['5/4','3+2','Caz ("Take Five", 1959)'],['7/8','2+2+3','Balkan, progresif rock'],['9/8','2+2+2+3','Balkan ve Anadolu dansları, caz']])}`,
   v:pat("X..x.X.x.x","5/4: 3+2 (sekizliklerle)",{names:'5/4',sub:2,bpm:150,gs:'6'})+pat("X.x.x..","7/8: 2+2+3",{names:'7/8',sub:2,bpm:160,gs:'2,4'})},
  {t:'Senkop ve tresillo',x:`<p><b>Senkop</b>, vurgunun güçlü vuruştan zayıf vuruşa ya da iki vuruşun arasına kaymasıdır. Funk, reggae, Latin ve pop müziğin can damarıdır.</p>
   <p><b>Tresillo</b> (3+3+2), sekiz sekizliği 3+3+2 diye böler. Afrika kökenli bu kalıp Latin müziğinden reggaeton'a ve modern popa kadar her yerde duyulur.</p>
-  ${exm(`<p>Sağdaki ilk satır düz vuruşlar, ikinci satır tresillo. İkisini birlikte dinle: tresillonun ikinci vuruşu düz vuruşun "arasına" düşer.</p>`)}`,
+  ${exm(`<p>Görseldeki ilk satır düz vuruşlar, ikinci satır tresillo. İkisini birlikte dinle: tresillonun ikinci vuruşu düz vuruşun "arasına" düşer.</p>`)}`,
   v:pat("x.x.x.x.|X..X..X.","Düz vuruş ve tresillo",{names:'Düz|Tresillo',sub:2,bpm:100,gs:'3,6'})},
  {t:'Hemiola',x:`<p><b>Hemiola</b>, 3/4'lük iki ölçünün (3+3) sanki üç tane ikilikmiş gibi (2+2+2) gruplanmasıdır. Vurgular kayar ve ritim bir an genişliyormuş gibi duyulur.</p>
   <p>Barok dansların (menuet, kurant) kadanslarında çok sık kullanılır. Brahms ve Leonard Bernstein'ın "America" şarkısı (6/8 ile 3/4 arasında gidip gelir) ünlü örneklerdir.</p>`,
   v:pat("X..x..|X.x.x.","Üst: 3+3, alt: 2+2+2 (hemiola)",{names:'3+3|2+2+2',sub:2,bpm:100,gs:'3'})},
  {t:'Poliritim',x:`<p><b>Poliritim</b>, aynı süreye iki farklı sayıda eşit vuruş sığdırmaktır. En yaygını <b>3'e karşı 2</b>'dir.</p>
   <p>Nasıl sayılır? Süreyi iki sayının çarpımı kadar parçaya böl. 3:2 için 6 parça: üçlü ses 1, 3, 5'te; ikili ses 1 ve 4'te vurur.</p>
-  ${exm(`<p>Afrika davul müziği, Chopin'in piyano eserleri ve modern metal poliritimlerle doludur. Sağda 3:2 ve 4:3'ü dinle; ikisi yalnızca döngünün başında buluşur.</p>`)}
+  ${exm(`<p>Afrika davul müziği, Chopin'in piyano eserleri ve modern metal poliritimlerle doludur. Görselde 3:2 ve 4:3'ü dinle; ikisi yalnızca döngünün başında buluşur.</p>`)}
   <p><b>Polimetre</b> ise farklı uzunluktaki ölçülerin aynı anda dönmesidir (biri 3/4, diğeri 4/4).</p>`,
   v:pat("X.x.x.|X..x..","3:2 (6 parça)",{names:'3|2',sub:3,bpm:50})+pat("X..x..x..x..|X...x...x...","4:3 (12 parça)",{names:'4|3',sub:6,bpm:40})},
  {t:'Swing',x:`<p>Cazda sekizlikler eşit çalınmaz: ilki uzun, ikincisi kısa olur. Klasik swing oranı yaklaşık <b>2:1</b>'dir: sekizlik çifti, bir üçlemenin 2+1'i gibi çalınır. Partisyonda genelde düz sekizlik yazılır, ama "swing" notu düşülür.</p>
@@ -2669,8 +2837,9 @@ modlar:[
 form:[
  {t:'Motif, cümle, periyod',x:`<p>Müzik de dil gibi parçalardan kurulur:</p>
   <ul><li><b>Motif:</b> 2–4 notalık, tanınabilir en küçük fikir. Beethoven'ın 5. Senfonisi'nin "ta-ta-ta-taaa"sı bir motiftir.</li><li><b>Cümle:</b> genelde 4 ölçü; bir kadansla biter.</li><li><b>Periyod:</b> iki cümle. Tipik periyodda ilki (öncül, soru) <b>yarım kadansla</b>, ikincisi (ardıl, cevap) daha güçlü bir <b>tam kadansla</b> biter.</li></ul>
-  ${exm(`<p>${pl("G4 F4 E4 D4 E4 F4 G4 D4","Soru: Re'de asılı kalır",{gap:.34})} ${pl("G4 F4 E4 D4 E4 D4 B3 C4","Cevap: Do'da kapanır",{gap:.34})}</p>`)}`,
-  v:st("G4 F4 E4 D4 E4 F4 G4 D4",{c:"Soru (a): yarım kadans, Re'de biter",gap:.34})+st("G4 F4 E4 D4 E4 D4 B3 C4",{c:"Cevap (a'): tam kadans, Do'da biter",gap:.34})},
+  ${exm(`<p>${pl("G4 F4 E4 D4 E4 F4 G4 D4","Soru: Re'de asılı kalır",{gap:.34})} ${pl("G4 F4 E4 D4 E4 D4 B3 C4","Cevap: Do'da kapanır",{gap:.34})}</p>
+  <p>Dikkat: kadansı tek başına ezginin son notası değil, altındaki <b>akorlar</b> belirler. Ezgi Re'de dururken altta V (Sol majör) akoru çalınırsa yarım kadans olur; ezgi Do'ya inerken altta V → I çalınırsa tam kadans olur. ${pl("G2+B3+D4+G4","Sorunun sonu: V akoru (yarım kadans)",{gap:.8})} ${pl("G2+B3+D4+F4 C3+C4+E4+G4","Cevabın sonu: V⁷ → I (tam kadans)",{gap:.8})}</p>`)}`,
+  v:st("G4 F4 E4 D4 E4 F4 G4 D4",{c:"Soru (a): açık son, Re'de asılı kalır",gap:.34})+st("G4 F4 E4 D4 E4 D4 B3 C4",{c:"Cevap (a'): kapalı son, Do'da biter",gap:.34})},
  {t:'İkili, üçlü, rondo, varyasyon',x:`${tb(['Form','Kalıp','Nasıl çalışır?'],[['İkili','A B','İki karşıt bölüm; Barok danslar'],['Üçlü','A B A','Ayrıl, geri dön; menuet–trio–menuet, şarkılar'],['Rondo','A B A C A','Ana tema her ara bölümden sonra döner'],['Tema ve varyasyon','A A₁ A₂ …','Tema süslenir, minöre çevrilir, ritmi değişir']])}
   <p>Formu çözmenin anahtarı <b>tekrarı fark etmektir</b>: tanıdık bir bölüm geri geldiğinde harfini koy.</p>
   ${exm(`<p>${pl("C4 E4 G4 C5 B4 G4 D4 C4","A",{gap:.3})} ${pl("A4 C5 B4 A4 G4 A4 F4 E4","B",{gap:.3})} ${pl("C5 D5 E5 C5 D5 B4 C5 G4","C",{gap:.3})} Bunları A B A C A sırasıyla dizince rondo olur. Pratik bölümündeki form dinleyicide tamamını dinleyebilirsin.</p>`)}`,
@@ -2722,7 +2891,7 @@ form:[
 kontrpuan:[
  {t:'Hareket türleri',x:`<p>İki melodi birlikte ilerlerken dört şekilde hareket edebilir:</p>
   ${tb(['Hareket','Tanım','Durum'],[['Paralel','Aynı yöne, aynı aralıkla','Tam aralıklarla (5, 8) yasak'],['Benzer','Aynı yöne, farklı aralıkla','Tam aralığa sıçrayarak girilmez'],['Karşıt','Zıt yönlere','En bağımsız, en çok tercih edilen'],['Eğik','Biri durur, diğeri hareket eder','Serbest']])}
-  ${exm(`<p>Sağdaki örnekleri dinle: paralel üçlüler tatlıdır ama bağımsızlık azdır; karşıt hareket iki gerçek melodi gibi duyulur.</p>`)}`,
+  ${exm(`<p>Görseldeki örnekleri dinle: paralel üçlüler tatlıdır ama bağımsızlık azdır; karşıt hareket iki gerçek melodi gibi duyulur.</p>`)}`,
   v:st("C4+E4 D4+F4 E4+G4",{c:"Paralel (üçlüler)",names:false,gap:.7})+st("C4+C5 D4+B4 E4+A4",{c:"Karşıt",names:false,gap:.7})+st("C4+G4 C4+A4 C4+B4",{c:"Eğik",names:false,gap:.7})},
  {t:'İki seste konsonans',x:`<p>Kontrpuanda aralıklar üç gruba ayrılır:</p>
   <ul><li><b>Tam konsonans:</b> teksesli, beşli, oktav</li><li><b>Yarım konsonans:</b> üçlü ve altılı</li><li><b>Disonans:</b> ikili, yedili, triton ve <b>tam dörtlü</b></li></ul>
@@ -2757,7 +2926,7 @@ turk:[
   ${exm(`<p>La'dan yukarı: ${pl("","Bakiye (4 koma)",{hz:koma(440,[4]),gap:.7})} ${pl("","Büyük mücennep (8 koma)",{hz:koma(440,[8]),gap:.7})} ${pl("","Tanini (9 koma)",{hz:koma(440,[9]),gap:.7})} Büyük mücennep (≈181 sent) tam sese (200 sent) yakındır ama ondan belirgin biçimde dardır.</p>`)}`},
  {t:'Dörtlüler ve beşliler',x:`<p>Makam dizileri <b>dörtlü (22 koma)</b> ve <b>beşli (31 koma)</b> çeşnilerin birleşmesiyle kurulur.</p>
   ${tb(['Çeşni','Dörtlü','Beşli'],[['Çargah','9 9 4','9 9 4 9'],['Buselik','9 4 9','9 4 9 9'],['Kürdi','4 9 9','4 9 9 9'],['Rast','9 8 5','9 8 5 9'],['Uşşak','8 5 9','8 5 9 9'],['Hicaz','5 12 5','5 12 5 9']])}
-  ${exm(`<p>${pl("","Rast dörtlüsü (Sol'den)",{hz:koma(392,[9,8,5]),gap:.5})} ${pl("","Uşşak dörtlüsü (La'dan)",{hz:koma(440,[8,5,9]),gap:.5})} ${pl("","Hicaz dörtlüsü (La'dan)",{hz:koma(440,[5,12,5]),gap:.5})} Sesler AEU kuramındaki 53 komalı hesapla üretilir; icrada perdeler biraz farklı basılabilir.</p>`)}`},
+  ${exm(`<p>${pl("","Rast dörtlüsü (Sol'den)",{hz:koma(392,[9,8,5]),gap:.5})} ${pl("","Uşşak dörtlüsü (La'dan)",{hz:koma(440,[8,5,9]),gap:.5})} ${pl("","Hicaz dörtlüsü (La'dan)",{hz:koma(440,[5,12,5]),gap:.5})} Sesler AEU kuramındaki 53 komalı hesapla (kuramsal model; icrada perdeler makama ve icracıya göre biraz kayar) üretilir; icrada perdeler biraz farklı basılabilir.</p>`)}`},
  {t:'Makam',x:`<p>Makam yalnızca bir dizi değildir. Üç şey bir makamı tanımlar:</p>
   <ul><li><b>Durak:</b> ezginin bittiği perde</li><li><b>Güçlü:</b> durağın ardından en önemli perde</li><li><b>Seyir:</b> ezginin dizide izlediği yol (çıkıcı, inici, inici-çıkıcı)</li></ul>
   ${tb(['Makam','Dizi','Durak','Güçlü'],[['Rast','Rast beşlisi + Rast dörtlüsü','Rast (Sol)','Neva (Re)'],['Uşşak','Uşşak dörtlüsü + Buselik beşlisi','Dügah (La)','Neva (Re)'],['Hüseyni','Hüseyni beşlisi + Uşşak dörtlüsü','Dügah (La)','Hüseyni (Mi)'],['Hicaz','Hicaz dörtlüsü + Rast beşlisi','Dügah (La)','Neva (Re)'],['Nihavent','Buselik beşlisi + Kürdi dörtlüsü','Rast (Sol)','Neva (Re)'],['Kürdi','Kürdi dörtlüsü + Buselik beşlisi','Dügah (La)','Neva (Re)']])}
@@ -2769,16 +2938,57 @@ turk:[
   v:pat("X.x.x.x..","Aksak 9/8: 2+2+2+3",{names:'9/8',sub:2,bpm:130,gs:'2,4,6'})+pat("X..x.x.x..","Curcuna 10/8: 3+2+2+3",{names:'10/8',sub:2,bpm:130,gs:'3,5,7'})}]
 };
 
+/* ---------- Uygulamalı sınav ve günlük çalışma konuları ---------- */
+LEARN.notalar.push({
+  t:'Melodiyi ve ses uzaklığını hatırlamak',
+  x:`<p>Bir melodiyi önce bütün olarak dinle. İlk notayı bul, sonra her adımda sesin yükseldiğini, alçaldığını ya da aynı kaldığını düşün. Üç sesi sırayla piyanoda tekrarla.</p>
+    <p>Art arda duyulan iki sesin uzaklığına <b>melodik aralık</b> denir. Aşağıdaki örneklerin hepsi Do · C ile başlar. Küçük ikili yarım ses, büyük ikili tam ses, oktav ise aynı nota adının tiz tekrarıdır.</p>
+    <p>Bir notayı sesinle eşlemek için önce dinle, sonra rahat bir oktavda sabit tut.</p>`,
+  v:pl('C4 E4 D4','Do · C → Mi · E → Re · D')+
+    [['Db4','Küçük ikili'],['D4','Büyük ikili'],['Eb4','Küçük üçlü'],['E4','Büyük üçlü'],
+     ['F4','Tam dörtlü'],['G4','Tam beşli'],['C5','Oktav']].map(([note,label])=>pl('C4 '+note,label)).join(' ')
+});
+LEARN.araliklar.push({
+  t:'Aralıkları kulaktan tanımak',
+  x:`<p>İki nota art arda çalınırsa <b>melodik</b>, aynı anda çalınırsa <b>armonik</b> aralık duyarsın. Aynı iki notayı her iki biçimde dinle. Armonik aralıkta önce pes sesi, sonra tiz sesi ayırmaya çalış.</p>
+    <p>Melodik aralıkları hatırlamak için bildiğin ezgilerdeki ses sıçramalarını kullan. “Happy Birthday”de ilk iki eş sesten sonraki adım büyük ikilidir. “Twinkle Twinkle”da tekrarlanan ilk sesten sonraki sıçrama tam beşlidir.</p>
+    ${tb(['Aralık','Ezgi'],[[INTS[1][0],'Jaws'],[INTS[2][0],'Happy Birthday'],[INTS[3][0],'Smoke on the Water'],
+      [INTS[4][0],'When the Saints Go Marching In'],[INTS[5][0],'Here Comes the Bride'],[INTS[6][0],'The Simpsons'],
+      [INTS[7][0],'Twinkle Twinkle / Ah vous dirai-je'],[INTS[10][0],'Star Trek (ilk dizi, fanfar)'],[INTS[12][0],'Somewhere Over the Rainbow']])}`,
+  v:pl('C4 G4','Melodik tam beşli')+' '+pl('C4+G4','Armonik tam beşli')+
+    ['Db4','D4','Eb4','E4','F4','F#4','G4','Ab4','A4','Bb4','B4','C5'].map((note,i)=>
+      `<div class="row">${pl('C4 '+note,INTS[i+1][0])}${pl('C4+'+note,'Çift ses · '+INTS[i+1][1])}</div>`).join('')
+});
+LEARN.akorlar.push({
+  t:'Akor türünü kulaktan tanımak',
+  x:`<p>Dört üç sesli akoru aynı kökte karşılaştır. Önce akoru birlikte dinle, sonra sesleri alttan üste ayrı ayrı çal.</p>
+    ${tb(['Tür','Tını','Alttan üste'],[['Majör','Parlak','Büyük üçlü + küçük üçlü'],['Minör','Hüzünlü','Küçük üçlü + büyük üçlü'],
+      ['Eksik','Gergin','Küçük üçlü + küçük üçlü'],['Artık','Askıda','Büyük üçlü + büyük üçlü']])}
+    <p>Majör ve minörün dış sesleri tam beşli oluşturur. Eksikte bu uzaklık triton, artıkta artık beşlidir.</p>`,
+  v:[['E4','G4','Majör'],['Eb4','G4','Minör'],['Eb4','Gb4','Eksik'],['E4','G#4','Artık']].map(([middle,top,label])=>
+    `<div class="row">${pl('C4+'+middle+'+'+top,label)}${pl('C4 '+middle+' '+top,'Sesleri ayır · '+label)}</div>`).join('')
+});
+LEARN.ritim.push({
+  t:'Ritmi dinleyip tanımak ve taklit etmek',
+  x:`<p>4/4’lük bir ölçüyü <b>1 ve 2 ve 3 ve 4 ve</b> diye say. Her sayı ve her “ve” bir sekizlik yer tutar.</p>
+    ${tb(['İşaret','Süre'],[['♩','Bir vuruş'],['♪','Yarım vuruş'],['♫','İki sekizlik: bir vuruş içinde iki ses'],
+      ['𝅗𝅥','İki vuruş'],['♩.','Bir buçuk vuruş']])}
+    <p><b>♩ ♩ ♫ ♩</b> için 1, 2, 3, 3’ün “ve”si ve 4’te dokun. <b>♩. ♪ ♩ ♩</b> için 1, 2’nin “ve”si, 3 ve 4’te dokun. Önce sayarak dinle, sonra aynı vuruşları kendin yap.</p>`,
+  v:rh('1 1 0.5 0.5 1','♩ ♩ ♫ ♩',{bpm:80})+rh('1.5 0.5 1 1','♩. ♪ ♩ ♩',{bpm:80})+rh('2 1 1','𝅗𝅥 ♩ ♩',{bpm:80})
+});
+
 /* ---------- Öğren / Pratik düzeni ---------- */
-const LI={};
+const objOf=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+const LI={},POS0=objOf(store.get('nota-pos',{}));Object.keys(POS0).forEach(k=>{if(Number.isInteger(POS0[k]))LI[k]=POS0[k]});
 function topicHTML(sid,i){const L=LEARN[sid],T=L[i],learned=arr(store.get('nota-learned',[]));
   return `<div class="lhead"><span class="label">Konu ${i+1} / ${L.length}</span><span class="sub">${Array.isArray(learned)&&learned.includes(sid)?'Ders tamamlandı ✓':'Kaydırarak ya da oklarla ilerle'}</span></div>
   <div class="lbar"><i style="width:${(i+1)/L.length*100}%"></i></div>
   <div class="ldots">${L.map((x,j)=>`<button type="button" data-j="${j}" class="${j<i?'done':''}" aria-current="${j===i}" title="${x.t}">${j+1}</button>`).join('')}</div>
   <article class="topic"><h3>${T.t}</h3><div class="tgrid ${T.v?'':'solo'}"><div class="ttext">${T.x}</div>${T.v?`<div class="tvis">${T.v}</div>`:''}</div></article>
   <div class="lnav"><button type="button" class="btn lprev" ${i===0?'disabled':''}>← Önceki</button><button type="button" class="btn ${i===L.length-1?'accent':'primary'} lnext">${i===L.length-1?'Pratiğe geç →':'Sonraki →'}</button></div>`}
-const VIS={};
-function showTopic(sid,i,scroll){const box=document.querySelector(`#${CSS.escape(sid)} .learn`);if(!box)return;stopAll();LI[sid]=i;(VIS[sid]=VIS[sid]||new Set()).add(i);box.innerHTML=topicHTML(sid,i);initW(box);
+const VIS={},VIS0=objOf(store.get('nota-vis',{}));Object.keys(VIS0).forEach(k=>{if(Array.isArray(VIS0[k]))VIS[k]=new Set(VIS0[k].filter(Number.isInteger))});
+function savePos(sid,i,last){LI[sid]=i;store.set('nota-pos',{...LI});const v={};Object.keys(VIS).forEach(k=>v[k]=[...VIS[k]]);store.set('nota-vis',v);if(last)store.set('nota-last',{sid,i})}
+function showTopic(sid,i,scroll,init){const box=document.querySelector(`#${CSS.escape(sid)} .learn`);if(!box)return;stopAll();(VIS[sid]=VIS[sid]||new Set()).add(i);savePos(sid,i,!init);box.innerHTML=topicHTML(sid,i);initW(box);
   box.querySelectorAll('.ldots button').forEach(b=>b.onclick=()=>showTopic(sid,+b.dataset.j,true));
   box.querySelector('.lprev').onclick=()=>showTopic(sid,i-1,true);
   box.querySelector('.lnext').onclick=()=>{if(i<LEARN[sid].length-1)showTopic(sid,i+1,true);else{const miss=LEARN[sid].map((_,j)=>j).filter(j=>!VIS[sid].has(j));const l=arr(store.get('nota-learned',[]));if(!l.includes(sid)){if(miss.length){toast('Atladığın konular var: '+miss.map(j=>j+1).join(', ')+'. Dersin tamamlanması için onlara da göz at.')}else{l.push(sid);store.set('nota-learned',l);addXP(5);toast('Ders tamamlandı: +5 puan');lvlRender()}}setPane(sid,'practice')}};
@@ -2793,9 +3003,508 @@ function setupLessons(){Object.keys(LEARN).forEach(sid=>{const sec=document.getE
   const seg=document.createElement('div');seg.className='segtabs';seg.setAttribute('role','group');seg.setAttribute('aria-label','Ders bölümü');
   seg.innerHTML=`<button type="button" data-v="learn" aria-pressed="true">Öğren · ${LEARN[sid].length} konu</button><button type="button" data-v="practice" aria-pressed="false">Pratik</button>`;
   const learn=document.createElement('div');learn.className='learn';const prac=document.createElement('div');prac.className='practice';prac.hidden=true;panels.forEach(p=>prac.appendChild(p));
-  intro.after(seg,learn,prac);seg.querySelectorAll('button').forEach(b=>b.onclick=()=>setPane(sid,b.dataset.v));showTopic(sid,0)})}
-document.addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key)||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const sec=document.querySelector('section.lesson.on');if(!sec||!LEARN[sec.id])return;
+  intro.after(seg,learn,prac);seg.querySelectorAll('button').forEach(b=>b.onclick=()=>setPane(sid,b.dataset.v));const i0=LI[sid];showTopic(sid,Number.isInteger(i0)&&i0>=0&&i0<LEARN[sid].length?i0:0,false,true)})}
+document.addEventListener('keydown',e=>{if(!$('#onboarding').hidden||!/^Arrow(Left|Right)$/.test(e.key)||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const sec=document.querySelector('section.lesson.on');if(!sec||!LEARN[sec.id])return;
   const lb=sec.querySelector('.learn');if(!lb||lb.hidden)return;const i=LI[sec.id]||0;if(e.key==='ArrowRight'&&i<LEARN[sec.id].length-1)showTopic(sec.id,i+1,true);if(e.key==='ArrowLeft'&&i>0)showTopic(sec.id,i-1,true)});
+
+/* ---------- Çalışma görevleri ve aralıklı tekrar ---------- */
+const TASK_LABEL={stf:'Nota okuma',rhr:'Ritmi tanı',rhy:'Ritmi taklit et',mel:'Melodi hafızası',
+  iv:'Melodik aralık',hiv:'Armonik aralık',chq:'Akor türü',sing:'Notayı söyle',mcq:'Teori'};
+const CH_QUALITIES=['maj','min','dim','aug'];
+const EASY_INTERVALS=[1,2,3,4,5,7,12];
+const ALL_INTERVALS=Array.from({length:12},(_,i)=>i+1);
+const RHYTHMS=[[2,2,2,2],[2,2,1,1,2],[1,1,2,2,2],[2,1,1,2,2],[4,2,2],[2,2,4],[3,1,2,2],[2,3,1,2],[1,1,4,2],[4,4]];
+const MELODY_NOTES=[60,62,64,65,67,69,71,72];
+const dualNote=m=>TR[m%12]+' · '+EN[m%12];
+const rng=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const taskSkill=k=>({stf:'okuma',rhr:'ritim',rhy:'ritim',mcq:'teori'})[k]||'işitme';
+
+function newTask(k,level){
+  switch(k){
+    case 'stf': return {k,m:dToMidi(rng(28,level===1?38:40))};
+    case 'iv':
+    case 'hiv': return {k,n:pick(level===1?EASY_INTERVALS:ALL_INTERVALS),r:rng(48,71)};
+    case 'chq': return {k,t:pick(level<3?CH_QUALITIES.slice(0,2):CH_QUALITIES),r:rng(48,71)};
+    case 'rhr':
+    case 'rhy': return {k,p:[...pick(RHYTHMS)]};
+    case 'mel': return {k,ns:Array.from({length:level===1?3:rng(4,5)},()=>pick(MELODY_NOTES))};
+    case 'sing': return {k,m:pick(MELODY_NOTES)};
+  }
+}
+function dayKey(offset=0){
+  const d=new Date();d.setDate(d.getDate()+offset);
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function taskHash(value){
+  let h=2166136261;
+  for(let i=0;i<value.length;i++)h=Math.imul(h^value.charCodeAt(i),16777619);
+  return (h>>>0).toString(36);
+}
+function taskId(t){
+  const value={iv:()=>t.n,hiv:()=>t.n,chq:()=>t.t,stf:()=>t.m,sing:()=>t.m,
+    rhr:()=>t.p.join('.'),rhy:()=>t.p.join('.'),mel:()=>t.ns.join('.'),mcq:()=>taskHash(t.q)};
+  return t.k+':'+value[t.k]();
+}
+function reviewQueue(){return arr(store.get('nota-rev',[]))}
+function dueReviews(){
+  const today=dayKey();
+  return reviewQueue().filter(r=>r.due<=today).sort((a,b)=>a.due.localeCompare(b.due));
+}
+function updateReview(item,ok){
+  const id=taskId(item),queue=reviewQueue(),previous=queue.find(r=>r.id===id);
+  if(ok&&!previous)return;
+  const box=ok?previous.box+1:1;
+  const rest=queue.filter(r=>r.id!==id);
+  if(box<=5)rest.unshift({id,item,box,due:dayKey([1,2,4,7,15][box-1])});
+  store.set('nota-rev',rest.slice(0,200));
+}
+function rhythmNotation(pattern){
+  const symbols={1:'♪',2:'♩',3:'♩.',4:'𝅗𝅥'};
+  const out=[];let unit=0;
+  for(let i=0;i<pattern.length;i++){
+    const n=pattern[i];
+    if(n===1&&pattern[i+1]===1&&unit%2===0){out.push('♫');i++;unit+=2}
+    else{out.push(symbols[n]);unit+=n}
+  }
+  return out.join(' ');
+}
+function rhythmOnsets(pattern){
+  let unit=0;
+  return pattern.map(n=>{const onset=unit*.375;unit+=n;return onset});
+}
+function taskChoices(t,limit){
+  let a,q,e;
+  switch(t.k){
+    case 'mcq': return {a:t.a,q:t.q,e:t.e};
+    case 'stf': {
+      const d=7*oct(t.m)+WHITE.indexOf(t.m%12);
+      const pos=d===28?'Nota, portenin altındaki ek çizgide.':
+        d<30?'Nota, portenin alt çizgisinin hemen altında.':
+        d>38?d===40?'Nota, portenin üstündeki ek çizgide.':'Nota, portenin üst çizgisinin hemen üstünde.':
+        (d%2===0?`Alttan ${1+(d-30)/2}. çizgiye bak.`:`Alttan ${1+(d-31)/2}. boşluğa bak.`);
+      return {q:'Sol anahtarındaki nota hangisi?',a:[dualNote(t.m),...shuffle(WHITE.filter(pc=>pc!==t.m%12)).slice(0,3).map(dualNote)],e:pos};
+    }
+    case 'iv':
+    case 'hiv': {
+      const pool=limit==='easy'?EASY_INTERVALS:ALL_INTERVALS;
+      a=[t.n,...shuffle(pool.filter(n=>n!==t.n)).slice(0,3)].map(n=>INTS[n][0]);
+      q=t.k==='iv'?'Art arda duyduğun iki sesin aralığı hangisi?':'Aynı anda duyduğun iki sesin aralığı hangisi?';
+      e=INTS[t.n][2]+' Sesler arasında '+t.n+' yarım ses var.';
+      break;
+    }
+    case 'chq':
+      a=[t.t,...(limit==='basic'?CH_QUALITIES.slice(0,2):CH_QUALITIES).filter(x=>x!==t.t)].map(x=>CH[x].ad);
+      q='Duyduğun akorun türü hangisi?';
+      e={maj:'Büyük üçlü, ardından küçük üçlü. Parlak bir tını.',min:'Küçük üçlü, ardından büyük üçlü. Hüzünlü bir tını.',
+        dim:'İki küçük üçlü. Dış sesler triton oluşturur.',aug:'İki büyük üçlü. Dış seslerin arası artık beşli.'}[t.t];
+      break;
+    case 'rhr': {
+      const correct=rhythmNotation(t.p),others=[...new Set(RHYTHMS.map(rhythmNotation))].filter(s=>s!==correct);
+      a=[correct,...shuffle(others).slice(0,3)];
+      q='Duyduğun bir ölçülük ritim hangisi?';
+      const counts=['1','1’in “ve”si','2','2’nin “ve”si','3','3’ün “ve”si','4','4’ün “ve”si'];
+      e=`“1 ve 2 ve 3 ve 4 ve” diye say. İkinci ses ${counts[Math.round(rhythmOnsets(t.p)[1]/.375)]} sırasında geliyor.`;
+      break;
+    }
+    default: return undefined;
+  }
+  return {q,a,e};
+}
+function compareTaps(expected,taps){
+  const unused=new Set(taps.keys());
+  const nearest=(time,within)=>{
+    let best=-1,distance=within;
+    for(const i of unused){const delta=Math.abs(taps[i]-time);if(delta<=distance){best=i;distance=delta}}
+    if(best!==-1)unused.delete(best);
+    return best;
+  };
+  const matched=expected.map(time=>nearest(time,.15));
+  const result=expected.map((time,i)=>{
+    if(matched[i]!==-1)return '✓';
+    const j=nearest(time,.35);
+    return j===-1?'kaçtı':taps[j]<time?'erken':'geç';
+  });
+  return {ok:matched.every(i=>i!==-1)&&unused.size===0,
+    detail:result.map((label,i)=>`${i+1}. vuruş ${label}`).join(' · ')+` · Fazladan dokunuş: ${unused.size}`};
+}
+function stopMic(){
+  if(!mic)return;
+  const capture=mic;mic=null;
+  clearTimeout(capture.timer);
+  capture.source?.disconnect();
+  capture.stream?.getTracks().forEach(track=>track.stop());
+  capture.cancel();
+}
+function pitchFrame(samples,rate,correlation){
+  let mean=0,energy=0;
+  for(const x of samples){mean+=x;energy+=x*x}
+  mean/=samples.length;
+  if(Math.sqrt(Math.max(0,energy/samples.length-mean*mean))<.009)return 0;
+  const lo=Math.floor(rate/1100),hi=Math.min(Math.ceil(rate/70),samples.length>>1);
+  let peak=0;
+  for(let lag=lo-1;lag<=hi+1;lag++){
+    let xy=0,xx=0,yy=0;
+    for(let i=0;i<samples.length-hi-1;i+=2){
+      const x=samples[i]-mean,y=samples[i+lag]-mean;
+      xy+=x*y;xx+=x*x;yy+=y*y;
+    }
+    correlation[lag]=xy/Math.sqrt(xx*yy)||0;
+    if(lag>=lo&&lag<=hi)peak=Math.max(peak,correlation[lag]);
+  }
+  if(peak<.8)return 0;
+  for(let lag=lo;lag<=hi;lag++){
+    const a=correlation[lag-1],b=correlation[lag],c=correlation[lag+1];
+    if(b<Math.max(.8,peak*.92)||b<a||b<=c)continue;
+    return rate/(lag+.5*(a-c)/(a-2*b+c));
+  }
+  return 0;
+}
+async function listenPitch(target,status,finish,cancel){
+  if(!navigator.mediaDevices?.getUserMedia||!(window.AudioContext||window.webkitAudioContext)){
+    status('Bu ortamda mikrofon kullanılamıyor. Uygulamayı mikrofon izni olan bir tarayıcıda açmayı dene.');cancel();return;
+  }
+  if(bus){bus.disconnect();bus=null}
+  stopAll();
+  const c=ac(),capture={cancel};
+  mic=capture;status('Mikrofon izni bekleniyor…');
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(mic!==capture){stream.getTracks().forEach(track=>track.stop());return}
+    capture.stream=stream;
+    const analyser=c.createAnalyser();analyser.fftSize=2048;
+    capture.source=c.createMediaStreamSource(stream);capture.source.connect(analyser);
+    const samples=new Float32Array(analyser.fftSize),corr=new Float32Array(samples.length),frames=[];
+    status('Şimdi notayı söyle ve sesini sabit tut.');
+    let frame=0;
+    function sample(){
+      analyser.getFloatTimeDomainData(samples);
+      const f=pitchFrame(samples,c.sampleRate,corr);
+      if(f)frames.push(f);
+      if(++frame<15){capture.timer=setTimeout(sample,100);return}
+      stopMic();
+      if(frames.length<4){status('Net bir nota duyulmadı. Biraz daha sabit söyleyip tekrar dene.');return}
+      frames.sort((a,b)=>a-b);
+      const middle=frames.length>>1,median=(frames[middle]+frames[(frames.length-1)>>1])/2;
+      const cents=1200*Math.log2(median/mtof(target)),offset=cents-1200*Math.round(cents/1200);
+      const off=Math.round(offset);
+      finish(Math.abs(offset)<=50,`${Math.abs(off)} sent${off===0?' fark':off>0?' tiz':' pes'}.`);
+    }
+    capture.timer=setTimeout(sample,100);
+  }catch(e){
+    if(mic!==capture)return;
+    stopMic();
+    status('Mikrofon açılamadı. Tarayıcıdaki mikrofon iznini ve giriş aygıtını kontrol et.');
+  }
+}
+function renderTask(host,t,onAnswer,{limit,focus=false}={}){
+  const choice=taskChoices(t,limit);
+  const title=choice?.q||({rhy:'Ritmi dinle, sonra aynı ritmi dokunarak çal.',mel:'Melodiyi dinle, sonra aynı sırayla çal.',
+    sing:`${dualNote(t.m)} notasını söyle. İstediğin oktavı kullanabilirsin.`})[t.k];
+  const opts=choice?shuffle(choice.a.map((label,i)=>({label,ok:i===0}))):[];
+  const sound=t.k!=='mcq'&&t.k!=='stf';
+  host.innerHTML=`<div class="stack task-ui"><p class="qtext" tabindex="-1">${esc(title)}</p>
+    ${t.k==='stf'?'<div class="staff-box"><svg class="staff" viewBox="0 0 320 160" role="img" aria-label="Sol anahtarı portesinde bir nota"></svg></div>':''}
+    ${sound?`<div class="row"><button class="btn accent task-listen" type="button">▶ Dinle</button>${t.k==='sing'?'<button class="btn task-mic" type="button">Mikrofonu aç</button>':''}</div>`:''}
+    ${t.k==='mel'?'<div class="piano-box"><div class="task-piano"></div></div><span class="sub task-entry" aria-live="polite"></span>':''}
+    ${t.k==='rhy'?'<button class="btn primary task-pad" type="button" disabled>Ritme dokun</button>':''}
+    ${opts.length?`<div class="qopts">${opts.map((o,i)=>`<button class="btn" type="button" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>`:''}
+    <div class="feedback" aria-live="polite"></div><div class="row task-actions"></div></div>`;
+  const find=s=>host.querySelector(s),feedback=find('.feedback');
+  const status=msg=>{feedback.textContent=msg};
+  const listen=find('.task-listen'),micButton=find('.task-mic'),pad=find('.task-pad');
+  let done=false,heard=false,start=0,end=0,taps=[],entry=[];
+  const finish=(ok,detail='')=>{
+    if(done)return;
+    done=true;
+    host.querySelectorAll('button').forEach(b=>{b.disabled=true});
+    feedback.className='feedback '+(ok?'ok':'no');
+    const hint=!ok&&choice&&(choice.e||`İpucu: Doğru seçenek “${choice.a[0]}”.`);
+    status([ok?'Doğru!':'Tekrar çalışalım.',detail,hint].filter(Boolean).join(' '));
+    onAnswer({ok,choice,actions:find('.task-actions'),feedback});
+  };
+  if(t.k==='stf')find('svg').innerHTML=staffLines(7*oct(t.m)+WHITE.indexOf(t.m%12));
+  host.querySelectorAll('.qopts button').forEach(b=>b.onclick=()=>{
+    const o=opts[+b.dataset.i];b.classList.add(o.ok?'ok':'no');finish(o.ok);
+  });
+  if(t.k==='mel'){
+    const p=Piano(find('.task-piano'),{from:60,to:72,onPress:m=>{
+      if(!heard||done)return;
+      entry.push(m);
+      find('.task-entry').textContent=entry.map(dualNote).join(' – ');
+      if(entry.length===t.ns.length){
+        const wrong=entry.findIndex((note,i)=>note!==t.ns[i]);
+        finish(wrong===-1,wrong===-1?'':`${wrong+1}. ses farklıydı. Melodinin o noktada yükselip alçaldığına dikkat et.`);
+      }
+    }});
+    p.mark(Object.fromEntries(MELODY_NOTES.map(m=>[m,{text:dualNote(m)}])));
+    host.querySelectorAll('.task-piano button').forEach((b,i)=>{b.setAttribute('aria-label',dualNote(60+i));b.disabled=true});
+  }
+  if(pad){
+    const tap=()=>{
+      if(!ctx||done||pad.disabled)return;
+      const time=ctx.currentTime-((ctx.outputLatency||0)+(ctx.baseLatency||0));
+      if(time>=start-.35&&time<=end&&taps.length<40)taps.push(time-start);
+    };
+    pad.onpointerdown=tap;
+    pad.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();tap()}};
+  }
+  if(micButton)micButton.onclick=()=>{
+    micButton.disabled=true;
+    listenPitch(t.m,status,finish,()=>{micButton.disabled=false});
+  };
+  if(listen)listen.onclick=()=>{
+    if(!(window.AudioContext||window.webkitAudioContext)){status('Bu ortamda ses çalma kullanılamıyor.');return}
+    stopAll();
+    if(t.k==='rhy'||t.k==='rhr'){
+      const c=ac(),base=c.currentTime+.12,onsets=rhythmOnsets(t.p);
+      for(let i=0;i<4;i++)click(base+i*.75,i===0);
+      onsets.forEach(s=>wood(base+3+s,760,.42));
+      status('Önce dört vuruşu say, ardından ritmi dinle.');
+      if(t.k==='rhy'){
+        pad.disabled=true;taps=[];start=base+9;end=start+3;
+        for(let i=0;i<4;i++)click(base+6+i*.75,i===0);
+        const cue=(fn,time)=>later(fn,Math.max(0,(time-c.currentTime)*1000));
+        cue(()=>status('Yeniden dört vuruşu say.'),base+6);
+        cue(()=>{pad.disabled=false;pad.focus();status('Sayım bitince ritme dokun.')},start-.35);
+        cue(()=>status('Şimdi ritme dokun.'),start);
+        cue(()=>{const r=compareTaps(onsets,taps);finish(r.ok,r.detail)},end+.22+(c.outputLatency||0)+(c.baseLatency||0));
+      }
+      return;
+    }
+    const previous=TIMBRE;TIMBRE=pick(['piano','soft','pure']);
+    try{
+      if(t.k==='iv'||t.k==='hiv'){tone(t.r,0,.52);tone(t.r+t.n,t.k==='iv'?.53:0,.52)}
+      if(t.k==='chq')CH[t.t].iv.forEach(i=>tone(t.r+i,0,.86,.23));
+      if(t.k==='sing')tone(t.m,0,.66);
+      if(t.k==='mel'){
+        entry=[];heard=false;find('.task-entry').textContent='';
+        const keys=host.querySelectorAll('.task-piano button');keys.forEach(b=>{b.disabled=true});
+        t.ns.forEach((m,i)=>tone(m,i*.44,.36));
+        later(()=>{heard=true;keys.forEach(b=>{b.disabled=false});status('Şimdi melodiyi çal.')},t.ns.length*440+120);
+      }
+    }finally{TIMBRE=previous}
+  };
+  if(focus)find('.qtext').focus({preventScroll:true});
+}
+
+/* ---------- Bugün, oturumlar ve yedek ---------- */
+const GOALS=[5,10,20];
+const DAILY_KINDS=['stf','rhr','rhy','mel','iv'];
+let session=null,pendingReview=null,pendingResume=null;
+function todayState(){
+  const today=dayKey(),saved=store.get('nota-day',null),goal=GOALS.includes(saved?.goal)?saved.goal:10;
+  return {date:today,done:saved?.date===today?saved.done:0,goal};
+}
+function saveDay(day){
+  store.set('nota-day',day);
+  const streak=store.get('nota-streak',null);
+  if(day.done>=day.goal&&streak?.last!==day.date){
+    store.set('nota-streak',{last:day.date,n:streak?.last===dayKey(-1)?streak.n+1:1});
+  }
+}
+function renderTodayProgress(){
+  const day=todayState(),streak=store.get('nota-streak',null),due=dueReviews().length,queued=reviewQueue().length;
+  const n=streak?.last===day.date||streak?.last===dayKey(-1)?streak.n:0;
+  $('#today-done').textContent=`${day.done} / ${day.goal} görev tamamlandı`;
+  $('#today-progress').max=day.goal;
+  $('#today-progress').value=day.done;
+  $('#today-streak').textContent=`Seri: ${n} gün`;
+  $('#today-queue').textContent=`${due} tekrar bekliyor`+(due<queued?` · ${queued-due} ileri tarihli`:'');
+  $('#today-review').disabled=!due;
+  $$('#bugun [data-goal]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.goal===day.goal));
+}
+function validTopic(sid,i){
+  return typeof sid==='string'&&Object.hasOwn(LEARN,sid)&&boundedInt(i,0,LEARN[sid].length-1);
+}
+function renderToday(){
+  renderTodayProgress();
+  const last=store.get('nota-last',null);
+  const resume=last&&validTopic(last.sid,last.i)&&unlocked(LVL_OF[last.sid]||5)?last:null;
+  const link=$('#today-resume'),sid=resume?.sid||FIRST[1];
+  const name=document.querySelector(`.tab[href="#${sid}"]`);
+  $('#today-last').textContent=resume?`${name.lastChild.textContent.trim()} · Konu ${resume.i+1}: ${LEARN[sid][resume.i].t}`:'İlk ders seslerin adlarıyla başlıyor.';
+  link.href='#'+sid;link.textContent=resume?'Devam et':'Başla';
+  link.onclick=()=>{pendingResume=resume||{sid,i:0}};
+  const practice=$('#today-practice');
+  practice.innerHTML=[...DAILY_KINDS,'hiv','chq','sing'].map(k=>`<button class="btn" type="button" data-kind="${k}">${TASK_LABEL[k]}</button>`).join('');
+  practice.querySelectorAll('button').forEach(b=>b.onclick=()=>startPractice({kind:b.dataset.kind}));
+}
+function startPractice({kind,reviews}={}){
+  stopAll();
+  const level=unlocked(curLvl)?curLvl:1,goal=todayState().goal;
+  let entries=(reviews||[]).map(item=>({item,review:true}));
+  if(kind)entries=[{item:newTask(kind,level)}];
+  else if(!reviews){
+    entries=dueReviews().slice(0,Math.floor(goal*.6)).map(({item})=>({item,review:true}));
+    const kinds=level===1?DAILY_KINDS:[...DAILY_KINDS,'hiv','chq'];
+    const ids=new Set(entries.map(e=>taskId(e.item)));
+    let cycle=[];
+    while(entries.length<goal){
+      if(!cycle.length)cycle=shuffle(kinds);
+      const k=cycle.pop();let item=newTask(k,level);
+      for(let attempt=0;attempt<8&&ids.has(taskId(item));attempt++)item=newTask(k,level);
+      ids.add(taskId(item));entries.push({item});
+    }
+  }
+  if(!entries.length)return;
+  session={entries,i:0,score:0,added:new Map(),missed:false,title:kind?TASK_LABEL[kind]:reviews?'Tekrar çalışması':'Günlük çalışma'};
+  $('#today-session').hidden=false;
+  $('#today-session-title').textContent=session.title;
+  showPractice(true);
+  $('#today-session').scrollIntoView?.({block:'nearest'});
+}
+function taskButton(parent,label,cls,fn){
+  const b=document.createElement('button');
+  b.type='button';b.className='btn '+cls;b.textContent=label;b.onclick=fn;parent.appendChild(b);
+  return b;
+}
+function showPractice(focus){
+  const s=session,host=$('#today-task'),total=s.entries.length;
+  if(s.i===total){
+    const points=Math.min(5,s.score);
+    if(points)addXP(points);
+    const added=[...s.added].map(([label,n])=>`${label} (${n})`).join(', ');
+    host.innerHTML=`<div class="info stack" role="status"><strong>${s.score} / ${total} ilk denemede doğru · +${points} puan</strong>
+      <span>${added?'Yarınki tekrara eklendi: '+esc(added):'Yarınki tekrara yeni görev eklenmedi.'}</span></div>`;
+    $('#today-session-title').textContent='Çalışma sonucu';
+    $('#today-session-title').focus();
+    return;
+  }
+  const {item,review}=s.entries[s.i];
+  host.innerHTML=`<div class="row spread"><span class="label">Görev ${s.i+1} / ${total}</span><span class="sub">${review?'Tekrar · ':''}${TASK_LABEL[item.k]}</span></div>
+    <div class="qprog"><i style="width:${s.i/total*100}%"></i></div><div class="today-render"></div>`;
+  renderTask(host.querySelector('.today-render'),item,({ok,actions})=>{
+    if(!ok&&!s.missed){
+      updateReview(item,false);
+      const label=TASK_LABEL[item.k];
+      s.added.set(label,(s.added.get(label)||0)+1);
+      s.missed=true;
+      renderTodayProgress();
+    }
+    if(!ok)taskButton(actions,'Tekrar dene','accent',()=>{stopAll();showPractice(true)});
+    const next=taskButton(actions,s.i+1===total?'Sonucu gör':'Sonraki görev',ok?'primary':'',()=>{
+      stopAll();
+      if(ok&&!s.missed){s.score++;if(review)updateReview(item,true)}
+      const day=todayState();day.done++;saveDay(day);
+      s.i++;s.missed=false;renderTodayProgress();showPractice(true);
+    });
+    (ok?next:actions.firstElementChild).focus();
+  },{focus,limit:!review&&curLvl<3&&item.k==='chq'?'basic':undefined});
+}
+function closePractice(restoreFocus=false){
+  stopAll();session=null;$('#today-session').hidden=true;$('#today-task').replaceChildren();
+  if(restoreFocus)$('#today-start').focus();
+}
+
+const boundedInt=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const shape=(v,keys)=>record(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
+const list=(v,max,test,min=0)=>Array.isArray(v)&&v.length>=min&&v.length<=max&&v.every(test);
+const str=(v,max,min=0)=>typeof v==='string'&&v.length>=min&&v.length<=max;
+const counter=v=>boundedInt(v,0,1000000000);
+function validDate(v){
+  if(!str(v,10,10)||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+  const date=new Date(v+'T00:00:00Z');
+  return !Number.isNaN(+date)&&date.toISOString().slice(0,10)===v;
+}
+function validTask(t){
+  if(!record(t)||!Object.hasOwn(TASK_LABEL,t.k))return false;
+  switch(t.k){
+    case 'iv':
+    case 'hiv': return shape(t,['k','n','r'])&&boundedInt(t.n,1,12)&&boundedInt(t.r,36,84);
+    case 'chq': return shape(t,['k','t','r'])&&CH_QUALITIES.includes(t.t)&&boundedInt(t.r,36,84);
+    case 'stf': return shape(t,['k','m'])&&boundedInt(t.m,60,81)&&WHITE.includes(t.m%12);
+    case 'sing': return shape(t,['k','m'])&&boundedInt(t.m,36,84);
+    case 'rhr':
+    case 'rhy': return shape(t,['k','p'])&&list(t.p,8,n=>boundedInt(n,1,4),2)&&t.p.reduce((a,b)=>a+b,0)===8;
+    case 'mel': return shape(t,['k','ns'])&&list(t.ns,5,m=>boundedInt(m,60,72),3);
+    case 'mcq': return shape(t,['k','q','a','e'])&&str(t.q,600,1)&&list(t.a,6,a=>str(a,350,1),2)&&str(t.e,900);
+  }
+}
+const BACKUP_RULES={
+  'nota-xp':counter,'nota-staff-best':counter,
+  'nota-cp':v=>list(v,CF.length,m=>boundedInt(m,45,76),CF.length),
+  'nota-cp-done':v=>typeof v==='boolean','nota-unlock-all':v=>typeof v==='boolean','nota-onb':v=>typeof v==='boolean',
+  'nota-passed':v=>list(v,6,l=>boundedInt(l,0,5))&&new Set(v).size===v.length,
+  'nota-name':v=>str(v,60),'nota-mode':v=>['basit','detay'].includes(v),'nota-naming':v=>['both','tr','en'].includes(v),
+  'nota-lvl':v=>boundedInt(v,1,4),
+  'nota-learned':v=>list(v,Object.keys(LEARN).length,s=>validTopic(s,0))&&new Set(v).size===v.length,
+  'nota-pos':v=>record(v)&&Object.entries(v).every(([s,i])=>validTopic(s,i)),
+  'nota-vis':v=>record(v)&&Object.entries(v).every(([s,a])=>validTopic(s,0)&&list(a,LEARN[s].length,i=>validTopic(s,i))&&new Set(a).size===a.length),
+  'nota-last':v=>shape(v,['sid','i'])&&validTopic(v.sid,v.i),
+  'nota-day':v=>shape(v,['date','done','goal'])&&validDate(v.date)&&counter(v.done)&&GOALS.includes(v.goal),
+  'nota-streak':v=>shape(v,['last','n'])&&validDate(v.last)&&boundedInt(v.n,1,1000000),
+  'nota-rev':v=>list(v,200,r=>shape(r,['id','item','box','due'])&&validTask(r.item)&&r.id===taskId(r.item)
+    &&boundedInt(r.box,1,5)&&validDate(r.due))&&new Set(v.map(r=>r.id)).size===v.length
+};
+function createBackup(){
+  const data={};
+  for(const [key,check] of Object.entries(BACKUP_RULES)){
+    const value=store.get(key,undefined);
+    if(value!==undefined&&check(value))data[key]=value;
+  }
+  const utf8=encodeURIComponent(JSON.stringify(data)).replace(/%([0-9A-F]{2})/g,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
+  return btoa(utf8);
+}
+function parseBackup(code){
+  if(!str(code,3000000,4)||!/^[A-Za-z0-9+/]+={0,2}$/.test(code)||code.length%4)throw new Error();
+  const bytes=atob(code);
+  const data=JSON.parse(decodeURIComponent(bytes.replace(/[\s\S]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'))));
+  if(!record(data)||!Object.entries(data).every(([key,value])=>Object.hasOwn(BACKUP_RULES,key)&&BACKUP_RULES[key](value)))throw new Error();
+  return data;
+}
+function setupToday(){
+  $$('#bugun [data-goal]').forEach(b=>b.onclick=()=>{
+    const day=todayState();day.goal=+b.dataset.goal;saveDay(day);renderTodayProgress();
+  });
+  $('#today-start').onclick=()=>startPractice();
+  $('#today-review').onclick=()=>startPractice({reviews:dueReviews().slice(0,todayState().goal).map(r=>r.item)});
+  $('#today-exit').onclick=()=>closePractice(true);
+  $('#today-ios').hidden=!/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.standalone===true||!!window.Capacitor;
+  const code=$('#today-code'),msg=$('#today-backup-msg');
+  const report=(ok,value)=>{msg.className='feedback '+(ok?'ok':'no');msg.textContent=value};
+  $('#today-backup').onclick=()=>{code.value=createBackup();code.focus();code.select();report(true,'Yedek kodu hazır.')};
+  $('#today-copy').onclick=async()=>{
+    if(!code.value){report(false,'Önce bir yedek kodu oluştur.');return}
+    try{await navigator.clipboard.writeText(code.value);report(true,'Yedek kodu kopyalandı.')}
+    catch(e){code.focus();code.select();report(true,'Kod seçildi. Cihazının kopyalama komutunu kullan.')}
+  };
+  $('#today-restore').onclick=()=>{
+    let data;
+    try{data=parseBackup(code.value.trim())}
+    catch(e){report(false,'Yedek kodu geçersiz veya desteklenmiyor. Kodu eksiksiz yapıştır.');return}
+    for(const [key,value] of Object.entries(data))store.set(key,value);
+    location.reload();
+  };
+  window.addEventListener('focus',()=>{if(current()==='bugun')renderTodayProgress()});
+}
+
+/* ---------- İlk ses denemesi ---------- */
+function setupOnboarding(){
+  if(xp!==0||store.get('nota-onb',false))return;
+  const overlay=$('#onboarding'),page=$('.wrap'),back=document.activeElement;
+  const skip=$('#onb-skip');
+  const close=()=>{
+    store.set('nota-onb',true);stopAll();
+    overlay.hidden=true;page.inert=false;
+    if(back&&back!==document.body)back.focus();
+    else document.querySelector('.tab[aria-current="page"]')?.focus();
+  };
+  skip.onclick=close;
+  overlay.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
+    if(e.key!=='Tab')return;
+    const controls=[...overlay.querySelectorAll('button:not(:disabled)')],i=controls.indexOf(document.activeElement);
+    e.preventDefault();
+    controls[(i<0?(e.shiftKey?controls.length-1:0):(i+(e.shiftKey?-1:1)+controls.length)%controls.length)].focus();
+  };
+  page.inert=true;overlay.hidden=false;
+  renderTask($('#onb-task'),{k:'rhy',p:[2,2,2,2]},({actions})=>{
+    store.set('nota-onb',true);
+    taskButton(actions,'Başla','primary',close).focus();
+  });
+  $('#onb-task .task-listen').focus();
+}
 
 /* ---------- Ayarlar ---------- */
 function setMode(m){if(m!=='basit'&&m!=='detay')m='basit';document.body.dataset.mode=m;store.set('nota-mode',m);$$('button[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m))}
@@ -2811,25 +3520,37 @@ $$('[data-naming]').forEach(b=>b.onclick=()=>setNaming(b.dataset.naming));
 const KMAP={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
 const PIANOS={notalar:pNotes,araliklar:pInt,gamlar:pScale,akorlar:pChord,armoni:pHarm,modlar:pMode,'ileri-armoni':pAdv};
 document.addEventListener('keydown',e=>{
-  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(!$('#onboarding').hidden||e.repeat||e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   const off=KMAP[e.key.toLocaleLowerCase('en')];if(off===undefined)return;
   const m=60+off,sec=activeSec||current();
+  if(sec==='bugun')return;
   if(sec==='porte'){const i=WHITE.indexOf(m%12);if(i>=0)staffAnswer(i);return}
   const p=PIANOS[sec];if(p)p.press(m);else tone(m);
 });
 
 /* ---------- Ders yönlendirme (seviyeli) ---------- */
-const LVL_OF={notalar:1,porte:1,ritim:1,araliklar:2,gamlar:2,akorlar:2,armoni:3,modlar:3,'ileri-ritim':3,form:3,'ileri-armoni':4,kontrpuan:4,akustik:4,sinav:0,turk:0};
+const LVL_OF={bugun:0,notalar:1,porte:1,ritim:1,araliklar:2,gamlar:2,akorlar:2,armoni:3,modlar:3,'ileri-ritim':3,form:3,'ileri-armoni':4,kontrpuan:4,akustik:4,sinav:0,turk:0};
 const FIRST={1:'notalar',2:'araliklar',3:'armoni',4:'ileri-armoni'};
 const SECS=Object.keys(LVL_OF);
-let curLvl=+store.get('nota-lvl',1)||1;if(!FIRST[curLvl])curLvl=1;
-function current(){const h=location.hash.slice(1);return SECS.includes(h)?h:FIRST[curLvl]}
+let curLvl=+store.get('nota-lvl',1)||1;if(!FIRST[curLvl]||!unlocked(curLvl))curLvl=1;
+function current(){const h=location.hash.slice(1);return SECS.includes(h)?h:'bugun'}
 let activeSec=null;
-function route(){let c=current();stopAll();
+function route(){let c=current();
+  if(activeSec==='bugun'&&c!=='bugun')closePractice();else stopAll();
   if(LVL_OF[c]&&!unlocked(LVL_OF[c])){toast(`${LVN[LVL_OF[c]]} seviyesi kilitli: önce ${LVN[LVL_OF[c]-1]} sınavını geç`);curLvl=[4,3,2,1].find(unlocked);c=FIRST[curLvl];try{history.replaceState(null,'','#'+c)}catch(e){}}
-  if(LVL_OF[c])curLvl=LVL_OF[c];store.set('nota-lvl',curLvl);
-    if(c==='sinav'&&!ex){exLvl=unlocked(curLvl)?curLvl:1;exBuild()}
+  if(LVL_OF[c])curLvl=LVL_OF[c];
+  if(!unlocked(curLvl))curLvl=[4,3,2,1].find(unlocked);
+  store.set('nota-lvl',curLvl);
+  if(c==='sinav'&&!ex){exLvl=curLvl;exBuild()}
   activeSec=c;SECS.forEach(s=>document.getElementById(s).classList.toggle('on',s===c));
+  if(c==='bugun'){
+    renderToday();
+    if(pendingReview){const reviews=pendingReview;pendingReview=null;startPractice({reviews})}
+  }
+  if(pendingResume){
+    const {sid,i}=pendingResume;pendingResume=null;
+    if(sid===c&&validTopic(sid,i)){setPane(sid,'learn');showTopic(sid,i,true)}
+  }
   $$('.tab').forEach(t=>{t.hidden=t.dataset.lvl!=='0'&&+t.dataset.lvl!==curLvl;if(t.getAttribute('href')==='#'+c)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   $$('.lvl').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lvl===curLvl));lvlRender();
 }
@@ -2840,17 +3561,39 @@ let unlockArm=false;$('#unlock-all').onclick=e=>{if(store.get('nota-unlock-all',
   store.set('nota-unlock-all',true);e.target.textContent='Öğretmen modu açık · kilitleri geri getir';toast('Tüm seviyeler açıldı');lvlRender();exBuild()};
 if(store.get('nota-unlock-all',false))$('#unlock-all').textContent='Öğretmen modu açık · kilitleri geri getir';
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cel').hidden)$('#cel').hidden=true});
-window.addEventListener('hashchange',()=>{route();window.scrollTo({top:0})});
-setMode('detay');
+window.addEventListener('hashchange',()=>{window.scrollTo({top:0});route()});
+setMode(store.get('nota-mode','detay'));
 $$('[data-naming]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.naming===naming));
-setupLessons();exBuild();renderXP();route();
+setupLessons();setupToday();exBuild();renderXP();route();setupOnboarding();
 })();
 </script>
 
 <script>
 /* Çevrimdışı çalışma: yalnızca tarayıcıda (PWA). Capacitor içinde dosyalar zaten cihazda. */
 if ('serviceWorker' in navigator && !window.Capacitor && location.protocol === 'https:') {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const sw = navigator.serviceWorker;
+  if (sw.controller) {
+    sw.addEventListener('controllerchange', () => {
+      const banner = document.createElement('div');
+      banner.className = 'panel row';
+      banner.setAttribute('role', 'status');
+      Object.assign(banner.style, {
+        position: 'fixed', right: '12px', bottom: 'calc(72px + env(safe-area-inset-bottom))',
+        zIndex: '40', padding: '8px 12px', maxWidth: 'calc(100vw - 24px)'
+      });
+      const label = document.createElement('span');
+      label.textContent = 'Yeni sürüm hazır ·';
+      const reload = document.createElement('button');
+      reload.type = 'button';
+      reload.className = 'btn primary';
+      reload.style.minHeight = '44px';
+      reload.textContent = 'Yenile';
+      reload.onclick = () => location.reload();
+      banner.append(label, reload);
+      document.body.append(banner);
+    }, {once: true});
+  }
+  addEventListener('load', () => sw.register('sw.js').catch(() => {}));
 }
 </script>
 </body>
